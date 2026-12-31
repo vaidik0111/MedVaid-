@@ -5,6 +5,8 @@ import {
   setDoc,
   getDoc,
   updateDoc,
+  runTransaction,
+  deleteField,
   onSnapshot,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -36,7 +38,7 @@ export async function createFriendRoom({ code, mode, uid, name, questionBank = [
     mode,
     teamSize: cfg.teamSize,
     maxPlayers,
-    status: "waiting",
+    status: "lobby",
     createdAt: serverTimestamp(),
     startedAt: null,
     questionIds: match.questionIds,
@@ -113,4 +115,75 @@ export async function finalizeFriendMatch({ code, room, uid, personalScore, team
     updates.status = "finished";
   }
   await updateDoc(roomRef, updates);
+  
+}
+export async function moveFriendPlayer(code, hostUid, targetUid, targetSlot) {
+  const roomRef = doc(db, "rooms", code);
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(roomRef);
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (data.hostId !== hostUid) return;
+
+    const teamsize = data.teamsize || 1;
+    const teams = data.teams || { A: { members: {} }, B: { members: {} } };
+    const A = { ...(teams.A?.members || {}) };
+    const B = { ...(teams.B?.members || {}) };
+    const extra = { ...(data.extra || {}) };
+
+    let playerObj = null;
+    if (A[targetUid]) {
+      playerObj = A[targetUid];
+      delete A[targetUid];
+    } else if (B[targetUid]) {
+      playerObj = B[targetUid];
+      delete B[targetUid];
+    } else if (extra[targetUid]) {
+      playerObj = extra[targetUid];
+      delete extra[targetUid];
+    }
+    if (!playerObj) return;
+
+    if (targetSlot === "A" && Object.keys(A).length < teamsize) {
+      A[targetUid] = playerObj;
+    } else if (targetSlot === "B" && Object.keys(B).length < teamsize) {
+      B[targetUid] = playerObj;
+    } else {
+      extra[targetUid] = playerObj;
+    }
+
+    tx.update(roomRef, {
+      "teams.A.members": A,
+      "teams.B.members": B,
+      extra
+    });
+  });
+}
+
+export async function leaveExtraToFriendMode(code, uid) {
+  const roomRef = doc(db, "rooms", code);
+  await updateDoc(roomRef, {
+    [`extra.${uid}`]: deleteField(),
+    [`teams.A.members.${uid}`]: deleteField(),
+    [`teams.B.members.${uid}`]: deleteField()
+  });
+}
+
+export async function startFriendMatch(code, hostUid) {
+  const roomRef = doc(db, "rooms", code);
+  const snap = await getDoc(roomRef);
+  if (!snap.exists()) return false;
+  const data = snap.data();
+  if (data.hostId !== hostUid) return false;
+
+  const size = data.teamsize || 1;
+  const countA = Object.keys(data.teams?.A?.members || {}).length;
+  const countB = Object.keys(data.teams?.B?.members || {}).length;
+  if (countA !== size || countB !== size) return false;
+
+  await updateDoc(roomRef, {
+    status: "active",
+    startedAt: serverTimestamp()
+  });
+  return true;
 }
