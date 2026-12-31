@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MedVaid</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#fff;overflow:hidden}
+.screen{display:none;position:relative;width:100%;height:100%;flex-direction:column}
+.screen.active{display:flex}
+#startScreen{align-items:center;justify-content:center}
+.poster-wrap{position:relative;width:100%;height:100%;max-width:500px;margin:0 auto}
+.poster{width:100%;height:100%;object-fit:cover;display:block}
+.start-hit{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:none;z-index:9999;cursor:pointer}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(0,0,0,0.4);border-bottom:1px solid rgba(255,255,255,0.1)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:18px}
+.mini-logo{width:28px;height:28px;border-radius:6px;object-fit:cover}
+.currency{display:flex;gap:8px;font-weight:bold;font-size:14px}
+.badge{background:rgba(255,255,255,0.12);padding:4px 10px;border-radius:20px;border:none;color:#fff;display:flex;align-items:center;gap:4px;cursor:pointer}
+.content{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px;overflow-y:auto;text-align:center}
+.menu-logo{width:84px;height:84px;border-radius:16px;margin-bottom:12px;object-fit:cover}
+.title{font-size:26px;margin:0 0 6px;color:#00d2ff}
+.subtitle{font-size:13px;color:#cde8ff;margin:0 0 20px}
+#levelGrid{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.btn{width:100%;max-width:320px;padding:14px;border-radius:12px;border:none;font-size:16px;font-weight:bold;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#00a8e8,#0077b6);color:#fff}
+.btn-disabled{background:rgba(255,255,255,0.08);color:#7a9bb8;cursor:not-allowed}
+.case-header{width:100%;max-width:420px;display:flex;justify-content:space-between;font-size:13px;color:#90e0ef;margin-bottom:8px}
+.case-box{width:100%;max-width:420px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:16px;text-align:left;margin-bottom:16px}
+.case-box h3{margin:0 0 8px;color:#00d2ff;font-size:16px}
+.case-box p{margin:0;line-height:1.5;font-size:15px}
+.options-wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}
+.option{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-size:15px;text-align:left;cursor:pointer}
+.option.correct{background:#16a34a;border-color:#22c55e}
+.option.wrong{background:#dc2626;border-color:#ef4444}
+.feedback{width:100%;max-width:420px;margin-top:14px;padding:12px;border-radius:10px;background:rgba(0,168,232,0.15);border-left:4px solid #00a8e8;text-align:left;font-size:14px;display:none}
+.next-btn{margin-top:14px;display:none}
+.lvl-grid-3x3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:310px;margin:12px auto}
+.lvl-tile{aspect-ratio:1/1;border-radius:18px;border:3px solid #0369a1;background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff;font-size:38px;font-weight:900;text-shadow:0 3px 0 #075985;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 0 #075985,inset 0 2px 0 rgba(255,255,255,0.5)}
+.lvl-tile:active{transform:translateY(3px);box-shadow:0 3px 0 #075985}
+.lvl-tile.locked{background:linear-gradient(145deg,#bae6fd,#60a5fa);border-color:#1e40af;color:#fff;text-shadow:0 2px 0 #1e3a8a;box-shadow:0 6px 0 #1e3a8a,inset 0 2px 0 rgba(255,255,255,0.6);cursor:not-allowed;opacity:0.95}
+.lvl-lock{position:absolute;top:-10px;right:-8px;font-size:22px;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.4))}
+.lvl-steth{position:absolute;top:6px;left:8px;font-size:15px;opacity:0.9}
+.lvl-plus{position:absolute;top:4px;right:8px;font-size:18px;font-weight:900;color:#fff;opacity:0.9}
+.lvl-ecg{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:1px;color:#e0f2fe;opacity:0.85}
+#kbcLevelList, .kbc-levels, #kbcLevels {
+    max-height: 70vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.screen, .content, #kbcLevelList, .kbc-levels, #kbcLevels {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+}
+
+</style>
+</head>
+<body>
+
+<main class="screen active" id="startScreen">
+  <div class="poster-wrap">
+    <img class="poster" src="medvaid_starting_poster.png" alt="MedVaid Poster">
+<button onclick="openMenu()" style="
+  position: fixed;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: white;
+  border: 2px solid #bae6fd;
+  padding: 14px 40px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 30px;
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.5);
+  cursor: pointer;
+  z-index: 10;
+">▶ START</button>
+
+  </div>
+</main>
+
+<section class="screen" id="menuScreen">
+  <div class="topbar">
+    <div class="brand"><img class="mini-logo" src="medvaid_logo.png" alt="Logo"><span>MedVaid</span></div>
+    <div class="currency">
+      <div class="badge">🪙 <span id="coins">0</span></div>
+      <div class="badge">💎 <span id="diamonds">0</span></div>
+      <div class="badge" onclick="if(typeof openProfilePopup==='function'){openProfilePopup();}else{alert('profile.js load nathi thai!');}" style="cursor:pointer;">👤 Profile</div>
+      <div class="badge" onclick="if(typeof openRulesPopup==='function'){openRulesPopup();}else{alert('rules.js load nathi thai!');}">📖 Rules</div>
+      
+      
+    </div>
+  </div>
+  <div class="content">
+    <img class="menu-logo" src="medvaid_logo.png" alt="Logo">
+    <h1 class="title">Main Menu</h1>
+    <p class="subtitle">Choose your game mode</p>
+<button class="btn btn-primary" style="margin-bottom:10px;" onclick="show('offlineMenuScreen')">📴 Play Offline</button>
+
+    <button class="btn btn-disabled" style="margin-bottom:10px;" disabled>🌐 Play Online (Coming Soon)</button>
+
+    <button type="button" id="playWithFriendsBtn" class="btn btn-primary" style="margin-bottom:10px;">👥 Play with Friends</button>
+    
+    
+    
+  </div>
+</section>
+<section class="screen" id="offlineMenuScreen">
+  <div class="topbar">
+    <button class="badge" onclick="openMenu()">← Home</button>
+    <div class="currency"><div class="badge">🪙 <span id="oCoins">0</span></div></div>
+  </div>
+  <div class="content">
+    <h1 class="title">Offline Mode</h1>
+    <p class="subtitle">Select your practice mode</p>
+    <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openLevels()">📚 Levels (20 Cases each)</button>
+    <p style="font-size:12px; color:#cbd5e1; margin:-6px 0 12px; text-align:center;">
+  Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
+
+    <button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="openTimedSubjects()">⏱️ Timer Clinical Case (5 MCQs)</button>
+<p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
+  Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
+
+  
+
+<button class="btn btn-primary" style="margin-top:12px; margin-bottom:10px;" onclick="if(typeof openKbcMenu==='function'){openKbcMenu();}else{alert('kbc.js failed to load!');}">🏆 KBC (Kon Banega Chatur)</button>
+
+<p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
+  Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">25 Diamonds</b></p>
+<button class="btn btn-primary" style="margin-top:6px; margin-bottom:6px; background:linear-gradient(135deg,#8b5cf6,#6d28d9);" onclick="if(typeof openWordPuzzleMenu==='function'){openWordPuzzleMenu();}else{alert('wordpuzzle.js is not loaded!');}">🧩 Word Puzzle</button>
+<p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
+  Reward: <b style="color:#facc15;">10 Coins</b> per Level
+</p>
+<button class="btn btn-primary" onclick="openDailyAttendance()">📅 Daily Attendance</button>
+<button id="dailyClaimBtn" class="btn" onclick="claimDailyReward()"
+  style="margin-top:10px; border-radius:12px; font-weight:bold; transition:0.3s;">
+  💎 Claim Daily 2 Diamonds
+</button>
+
+
+
+  </div>
+</section>
+<section class="screen" id="timedSubjectScreen">
+  <div class="topbar">
+    <button class="badge" onclick="show('offlineMenuScreen')">← Offline</button>
+    <div class="currency"><div class="badge">🪙 <span id="tsCoins">0</span></div></div>
+  </div>
+  <div class="content">
+    <h1 class="title">Select Subject</h1>
+    <p class="subtitle">5 Timed Cases per subject (60s each)</p>
+    <div id="subjectGrid" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</section>
+<section class="screen" id="timedLevelScreen">
+  <div class="topbar">
+    <button class="badge" onclick="openTimedSubjects()">← Subjects</button>
+    <div class="currency"><div class="badge">🪙 <span id="tlCoins">0</span></div></div>
+  </div>
+  <div class="content">
+    <h1 class="title" id="tlTitle">Levels</h1>
+    <p class="subtitle">Score 5/5 to unlock next level</p>
+    <div class="lvl-grid-3x3" id="timedLevelGrid"></div>
+  </div>
+</section>
+
+<section class="screen" id="levelScreen">
+  <div class="topbar">
+    <button class="back-btn" onclick="show('offlineMenuScreen')">← Offline</button>
+    
+    <div class="currency"><div class="badge">🪙 <span id="lCoins">0</span></div></div>
+  </div>
+  <div class="content">
+    <h1 class="title">Select Level</h1>
+    <p class="subtitle">Score 20/20 to unlock the next level</p>
+    <div id="levelGrid"></div>
+  </div>
+</section>
+
+<section class="screen" id="quizScreen">
+  <div class="topbar">
+    <button class="badge" onclick="goBackFromQuiz()">← Levels</button>
+    <div class="currency"><div class="badge">🪙 <span id="qCoins">0</span></div></div>
+  </div>
+  <div class="content">
+    <div class="case-header"><span id="levelBadge">Level 1</span><span id="progressText">Case 1 / 20</span></div>
+    <div class="case-box"><h3 id="caseTitle"></h3><p id="caseText"></p></div>
+    <div class="options-wrap" id="optionsWrap"></div>
+    <div class="feedback" id="feedbackBox"></div>
+    <button class="btn btn-primary next-btn" id="nextBtn" onclick="nextCase()">Next Case →</button>
+  </div>
+</section>
+
+<section class="screen" id="resultScreen">
+  <div class="content" style="justify-content:center">
+    <h1 class="title" id="resultTitle">Level Complete!</h1>
+    <p class="subtitle" id="resultStats" style="font-size:18px;color:#fff"></p>
+    <p id="resultMsg" style="color:#90e0ef;margin-bottom:24px"></p>
+    <button class="btn btn-primary" onclick="goBackFromResult()">Back to Levels</button>
+  </div>
+</section>
+<script src="daily_questions.js"></script>
+<script src="daily_attendance.js"></script>
+
+
+<script>
+const cases=[
+{t:"Forensic Medicine",q:"What is the 'Kennedy Phenomenon' in forensic medicine?",o:["Rigor mortis in cold weather","Iatrogenic alteration of a gunshot wound","Postmortem caloricity","Dry drowning"],c:1,e:"Surgical or medical alteration of a gunshot wound during treatment."},
+{t:"PSM / Nutrition",q:"Anemia Mukt Bharat Abhiyaan expands into which strategy?",o:["6×6×6","5×5×5","7×7×7","4×4×4"],c:2,e:"It uses the 7×7×7 strategy."},
+{t:"Ophthalmology",q:"Which extraocular muscle is supplied by the Trochlear nerve (CN IV)?",o:["Lateral Rectus","Superior Oblique","Inferior Oblique","Medial Rectus"],c:1,e:"Remember LR6 SO4."},
+{t:"Cardiology",q:"ST-elevation in leads II, III, aVF indicates which wall MI?",o:["Anterior","Lateral","Inferior","Posterior"],c:2,e:"II, III, aVF represent the inferior wall."},
+{t:"PSM / Water",q:"Which test estimates bleaching powder dose for water chlorination?",o:["Shake Test","Horrocks Test","Orthotolidine Test","Schick Test"],c:1,e:"Horrocks Test finds chlorine demand."},
+{t:"Medicine",q:"Dry cough after starting an antihypertensive is caused by:",o:["Amlodipine","Losartan","Enalapril","Atenolol"],c:2,e:"ACE inhibitors like Enalapril accumulate bradykinin."},
+{t:"Pharmacology",q:"Drug of choice for anaphylactic shock?",o:["Hydrocortisone","Atropine","IM Adrenaline","Chlorpheniramine"],c:2,e:"IM Adrenaline (1:1000) is first-line."},
+{t:"Pediatrics",q:"Barking cough and inspiratory stridor in a 2-year-old?",o:["Epiglottitis","Croup","Foreign body","Asthma"],c:1,e:"Classic presentation of viral Croup."},
+{t:"Surgery",q:"Positive Murphy's sign is seen in:",o:["Appendicitis","Pancreatitis","Acute Cholecystitis","Peptic Ulcer"],c:2,e:"Inspiratory arrest on RUQ palpation."},
+{t:"PSM / Fluoride",q:"Defluoridation technique widely used in India?",o:["Horrocks Test","Nalgonda Technique","Pasteurization","Sand Filtration"],c:1,e:"Uses lime and alum to remove excess fluoride."},
+{t:"Ophthalmology",q:"Wing-shaped fold of conjunctiva encroaching onto cornea?",o:["Pinguecula","Pterygium","Chalazion","Stye"],c:1,e:"Pterygium invades the cornea."},
+{t:"Forensic Medicine",q:"Heat stiffening occurs above which temperature?",o:["45°C","55°C","65°C","85°C"],c:2,e:"Coagulation of muscle proteins occurs above 65°C."},
+{t:"Endocrinology",q:"Primary hypothyroidism lab findings?",o:["Low TSH, High T3/T4","High TSH, Low T3/T4","High TSH, High T3/T4","Low TSH, Low T3/T4"],c:1,e:"Thyroid failure drops T3/T4 and raises TSH."},
+{t:"Pulmonology",q:"Curschmann spirals and Charcot-Leyden crystals are seen in:",o:["TB","Bronchial Asthma","Pneumonia","COPD"],c:1,e:"Classic sputum findings in Asthma."},
+{t:"Obstetrics",q:"Hormone detected in urine pregnancy tests?",o:["Progesterone","Estrogen","Beta-hCG","LH"],c:2,e:"Beta-hCG from syncytiotrophoblasts."},
+{t:"Neurology",q:"Pill-rolling tremor and cogwheel rigidity?",o:["Alzheimer's","Parkinson's","Huntington's","Myasthenia gravis"],c:1,e:"Dopamine deficiency in substantia nigra."},
+{t:"Hematology",q:"Koilonychia (spoon-shaped nails) is classic for:",o:["B12 deficiency","Folate deficiency","Iron deficiency anemia","Aplastic anemia"],c:2,e:"Seen in chronic Iron Deficiency Anemia."},
+{t:"PSM / Cold Chain",q:"WHO Shake Test detects vaccine damage by:",o:["Heat","Freezing","Light","Moisture"],c:1,e:"Checks freeze-sensitive vaccines."},
+{t:"Dermatology",q:"Silvery scaly plaques over extensor surfaces?",o:["Psoriasis","Tinea corporis","Eczema","Scabies"],c:0,e:"Typical of Psoriasis."},
+{t:"Infectious Disease",q:"Step-ladder fever and relative bradycardia?",o:["Malaria","Dengue","Typhoid","Leptospirosis"],c:2,e:"Classic for Salmonella Typhi."},
+{t:"Cardiology",q:"Triad of angina, syncope, and dyspnea?",o:["MR","Aortic Stenosis","MS","TR"],c:1,e:"Classic triad of Aortic Stenosis."},
+{t:"PSM / Epidemiology",q:"Best study design to calculate Incidence?",o:["Cross-sectional","Case-control","Cohort","Ecological"],c:2,e:"Cohort follows over time for new cases."},
+{t:"Ophthalmology",q:"Cherry-red spot on macula is seen in:",o:["CRVO","CRAO","Glaucoma","Cataract"],c:1,e:"Seen in Central Retinal Artery Occlusion."},
+{t:"Forensic Medicine",q:"Most reliable sign of antemortem drowning?",o:["Cutis anserina","Washerwoman's hands","Fine white froth at mouth","Wet clothes"],c:2,e:"Persistent fine white leathery froth."},
+{t:"Medicine",q:"Kussmaul breathing is classically seen in:",o:["Metabolic Alkalosis","DKA","Narcotic overdose","Asthma"],c:1,e:"Compensatory in metabolic acidosis like DKA."},
+{t:"Pharmacology",q:"Antidote for Heparin overdose?",o:["Vitamin K","Protamine sulfate","Naloxone","Atropine"],c:1,e:"Protamine neutralizes Heparin."},
+{t:"Pharmacology",q:"Antidote for Warfarin overdose?",o:["Protamine sulfate","Vitamin K","Flumazenil","NAC"],c:1,e:"Vitamin K reverses Warfarin."},
+{t:"Surgery",q:"Courvoisier's law points to:",o:["Gallstones","Carcinoma head of pancreas","Hepatitis","Cholecystitis"],c:1,e:"Painless palpable gallbladder with jaundice."},
+{t:"Pediatrics",q:"Boot-shaped heart on chest X-ray?",o:["TGA","Tetralogy of Fallot","ASD","VSD"],c:1,e:"RV hypertrophy in TOF."},
+{t:"PSM / Biostatistics",q:"In a positively skewed distribution:",o:["Mean=Median=Mode","Mean>Median>Mode","Mean<Median<Mode","Median>Mean>Mode"],c:1,e:"Tail pulls Mean to the right."},
+{t:"Microbiology",q:"Negri bodies are diagnostic of:",o:["Polio","Rabies","Smallpox","Measles"],c:1,e:"Pathognomonic for Rabies."},
+{t:"Orthopedics",q:"Dinner-fork deformity is seen in:",o:["Smith's","Colles'","Monteggia","Galeazzi"],c:1,e:"Dorsal displacement of distal radius."},
+{t:"Ophthalmology",q:"Age-related cataract causing early glare?",o:["Nuclear","Cortical","Posterior Subcapsular","Morgagnian"],c:2,e:"Near the nodal point of the eye."},
+{t:"Endocrinology",q:"Chvostek's and Trousseau's signs indicate:",o:["Hypercalcemia","Hypocalcemia","Hyperkalemia","Hypokalemia"],c:1,e:"Neuromuscular irritability in hypocalcemia."},
+{t:"PSM / Vision 2020",q:"Target disease under Vision 2020 in India?",o:["Pterygium","Refractive errors","Conjunctivitis","Blepharitis"],c:1,e:"Refractive errors are included."},
+{t:"Forensic Medicine",q:"Pink hypostasis is seen in poisoning with:",o:["Lead","Carbon Monoxide","Arsenic","Mercury"],c:1,e:"Due to carboxyhemoglobin."},
+{t:"Neurology",q:"Sudden thunderclap headache is classic for:",o:["Migraine","Cluster headache","SAH","Tension headache"],c:2,e:"Hallmark of Subarachnoid Hemorrhage."},
+{t:"Pharmacology",q:"Antidote for Organophosphate poisoning?",o:["Naloxone","Atropine + Pralidoxime","Flumazenil","Deferoxamine"],c:1,e:"Blocks muscarinic effects & regenerates AChE."},
+{t:"Medicine",q:"Kayser-Fleischer rings are seen in:",o:["Hemochromatosis","Wilson's disease","Cystic fibrosis","Diabetes"],c:1,e:"Copper deposition in Descemet's membrane."},
+{t:"Infectious Disease",q:"Koplik spots are pathognomonic for:",o:["Mumps","Rubella","Measles","Chickenpox"],c:2,e:"Appear on buccal mucosa in Measles."},
+{t:"Anatomy",q:"Which nerve is most commonly injured in fracture of the surgical neck of humerus?",o:["Radial nerve","Ulnar nerve","Axillary nerve","Median nerve"],c:2,e:"Axillary nerve wraps around the surgical neck of the humerus."},
+{t:"Physiology",q:"The pacemaker of the human heart is:",o:["AV node","Purkinje fibers","SA node","Bundle of His"],c:2,e:"SA node generates the fastest spontaneous impulse."},
+{t:"Biochemistry",q:"Which vitamin deficiency causes Scurvy?",o:["Vitamin A","Vitamin B1","Vitamin C","Vitamin D"],c:2,e:"Vitamin C deficiency impairs collagen synthesis."},
+{t:"Pathology",q:"Reed-Sternberg cells ('owl-eye' appearance) are classic for:",o:["Burkitt lymphoma","Hodgkin lymphoma","Multiple myeloma","ALL"],c:1,e:"Diagnostic of Hodgkin lymphoma."},
+{t:"Microbiology",q:"Most common cause of urinary tract infection (UTI)?",o:["Klebsiella","Proteus","E. coli","Pseudomonas"],c:2,e:"E. coli causes the majority of uncomplicated UTIs."},
+{t:"Forensic Medicine",q:"The 'Rule of Nine' is used to estimate:",o:["Age of fetus","Extent of burns","Time since death","Blood alcohol level"],c:1,e:"Wallace Rule of Nine calculates total body surface area burned."},
+{t:"PSM / Immunization",q:"BCG vaccine is given by which route?",o:["Intramuscular","Subcutaneous","Intradermal","Oral"],c:2,e:"Given intradermally over the left upper arm."},
+{t:"Ophthalmology",q:"Normal intraocular pressure (IOP) range is:",o:["5–10 mmHg","10–21 mmHg","22–30 mmHg","30–40 mmHg"],c:1,e:"Normal IOP is typically 10–21 mmHg."},
+{t:"ENT",q:"Most common site of epistaxis (Little's area) is supplied by:",o:["Kiesselbach's plexus","Woodruff's plexus","Tonsillar artery","Facial vein"],c:0,e:"Kiesselbach's plexus on the anterior nasal septum."},
+{t:"Medicine",q:"Butterfly (malar) rash over cheeks and nose bridge is seen in:",o:["Rheumatoid arthritis","SLE","Scleroderma","Dermatomyositis"],c:1,e:"Classic cutaneous finding in Systemic Lupus Erythematosus."},
+{t:"Surgery",q:"McBurney's point tenderness is classically seen in:",o:["Cholecystitis","Acute Appendicitis","Pancreatitis","Diverticulitis"],c:1,e:"Located one-third from ASIS to umbilicus."},
+{t:"Obstetrics",q:"Most common cause of postpartum hemorrhage (PPH)?",o:["Trauma","Uterine atony","Retained tissue","Coagulopathy"],c:1,e:"Tone (uterine atony) is the #1 cause of PPH."},
+{t:"Pediatrics",q:"Bitot's spots on the conjunctiva indicate deficiency of:",o:["Vitamin D","Vitamin A","Vitamin K","Iron"],c:1,e:"Foamy white patches seen in Vitamin A deficiency."},
+{t:"Pharmacology",q:"Antidote for Paracetamol (Acetaminophen) toxicity?",o:["Naloxone","N-acetylcysteine","Flumazenil","Atropine"],c:1,e:"NAC replenishes glutathione stores in the liver."},
+{t:"Cardiology",q:"First-line drug for acute angina pain relief?",o:["Aspirin","Sublingual Nitroglycerin","Metoprolol","Atorvastatin"],c:1,e:"Dilates veins/coronaries for rapid relief."},
+{t:"Neurology",q:"Which cranial nerve palsy causes 'down and out' eye with ptosis?",o:["CN IV","CN VI","CN III","CN VII"],c:2,e:"Oculomotor nerve (CN III) palsy."},
+{t:"Hematology",q:"Philadelphia chromosome t(9;22) is classically associated with:",o:["AML","CML","CLL","ALL"],c:1,e:"BCR-ABL fusion gene in Chronic Myeloid Leukemia."},
+{t:"Endocrinology",q:"Exophthalmos and pretibial myxedema are seen in:",o:["Hashimoto's","Graves' disease","Cushing's","Addison's"],c:1,e:"Autoimmune hyperthyroidism (Graves' disease)."},
+{t:"Orthopedics",q:"Wrist drop is caused by injury to which nerve?",o:["Median nerve","Ulnar nerve","Radial nerve","Axillary nerve"],c:2,e:"Radial nerve injury in the spiral groove of humerus."},
+{t:"Dermatology",q:"Herald patch followed by Christmas tree rash pattern?",o:["Psoriasis","Pityriasis rosea","Tinea versicolor","Urticaria"],c:1,e:"Classic presentation of Pityriasis rosea."}
+];
+
+const PER_LVL = 20;
+let unlocked=parseInt(localStorage.getItem('mv_u')||'1',10);
+let coins=parseInt(localStorage.getItem('mv_c')||'0',10);
+let diamonds=parseInt(localStorage.getItem('mv_d')||'0',10);
+let curLvl=1,lvlCases=[],idx=0,score=0,done=false;
+
+function ui(){
+  document.getElementById('coins').innerText=coins;
+  localStorage.setItem('mv_c', coins);
+localStorage.setItem('mv_d', diamonds);
+
+  document.getElementById('lCoins').innerText=coins;
+  document.getElementById('qCoins').innerText=coins;
+    const oc=document.getElementById('oCoins'); if(oc) oc.innerText=coins;
+    
+  document.getElementById('diamonds').innerText=diamonds;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  ui();
+}
+function openMenu(){
+  show('menuScreen');
+}
+function openLevels(){
+  show('levelScreen');
+  const g=document.getElementById('levelGrid');
+  g.innerHTML='';
+  const totalLevels = Math.ceil(cases.length / PER_LVL);
+for (let i = 1; i <= totalLevels; i++) {
+
+    const b=document.createElement('button');
+    if(i<=unlocked){
+      b.className='btn btn-primary';
+      b.innerText=`▶ Play Level ${i} (20 Cases)`;
+      b.onclick=()=>startLvl(i);
+    }else{
+      b.className='btn btn-disabled';
+      b.disabled=true;
+      b.innerText=`🔒 Level ${i} (Locked)`;
+    }
+    g.appendChild(b);
+  }
+}
+function startLvl(l){
+  curLvl=l;
+  lvlCases=cases.slice((l-1)*PER_LVL,l*PER_LVL);
+  idx=0;score=0;
+  show('quizScreen');
+  loadQ();
+}
+function loadQ(){
+  done=false;
+  const x=lvlCases[idx];
+  document.getElementById('levelBadge').innerText=`Level ${curLvl}`;
+  document.getElementById('progressText').innerText=`Case ${idx+1} / ${lvlCases.length}`;
+  document.getElementById('caseTitle').innerText=x.t;
+  document.getElementById('caseText').innerText=x.q;
+  const w=document.getElementById('optionsWrap');
+  w.innerHTML='';
+  x.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='option';
+    b.innerText=opt;
+    b.onclick=()=>pick(i,b);
+    w.appendChild(b);
+  });
+  document.getElementById('feedbackBox').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+}
+function pick(i,el){
+  if(done)return;done=true;
+  const x=lvlCases[idx];
+  const all=document.querySelectorAll('.option');
+  if(i===x.c){
+    el.classList.add('correct');score++;
+rewardCorrectCase(`offline_${curLvl}_${idx}`);
+if(typeof recordAttempt==='function') recordAttempt(true);
+
+  }else{
+    el.classList.add('wrong');all[x.c].classList.add('correct');
+    if(typeof recordAttempt==='function') recordAttempt(false);
+    
+  }
+  ui();
+  const f=document.getElementById('feedbackBox');
+  f.innerHTML=`<b>Explanation:</b> ${x.e}`;
+  f.style.display='block';
+  document.getElementById('nextBtn').style.display='block';
+}
+function nextCase(){
+  idx++;
+  if(idx < lvlCases.length) {
+    if(isTimedMode) loadTimedQ(); else loadQ();
+  } else {
+    clearInterval(timerInterval);
+    finish();
+  }
+}
+
+function finish(){
+  const tot=lvlCases.length;
+  const maxL=Math.ceil(cases.length/PER_LVL);
+  document.getElementById('resultStats').innerText=`Score: ${score} / ${tot}`;
+if (score === tot) {
+  if (isTimedMode) {
+    const u = subUnlocked[curSub] || 1;
+    if (curTimedLvl === u && curTimedLvl < 9) {
+      subUnlocked[curSub] = u + 1;
+      localStorage.setItem('mv_sub_u', JSON.stringify(subUnlocked));
+      document.getElementById('resultMsg').innerText = `${curSub} Level ${u + 1} Unlocked!`;
+    } else {
+      document.getElementById('resultMsg').innerText = 'Perfect Score!';
+    }
+    document.getElementById('resultTitle').innerText = 'Level Cleared! 🎉';
+    rewardLevelComplete('timed', curSub, curTimedLvl, score, tot);
+    
+  } else {
+    document.getElementById('resultTitle').innerText = 'Level Complete! 🎉';
+    rewardLevelComplete('offline', null, curLvl, score, tot);
+    
+    if (curLvl === unlocked && curLvl < maxL) {
+      unlocked++;
+      localStorage.setItem('mv_u', unlocked);
+      document.getElementById('resultMsg').innerText = `Level ${unlocked} Unlocked!`;
+    } else {
+      document.getElementById('resultMsg').innerText = 'Perfect 20/20 Score!';
+    }
+  }
+  
+  }else{
+    document.getElementById('resultTitle').innerText='Level Finished';
+    document.getElementById('resultMsg').innerText=`Need ${tot}/${tot} to unlock next level.`;
+  }
+  show('resultScreen');
+}
+let timerInterval = null;
+let timeLeft = 60;
+let isTimedMode = false;
+
+function startTimedQuiz() {
+  isTimedMode = true;
+  const shuffled = [...cases].sort(() => 0.5 - Math.random());
+  lvlCases = shuffled.slice(0, 5);
+  idx = 0;
+  score = 0;
+  show('quizScreen');
+  loadTimedQ();
+}
+
+function loadTimedQ() {
+  done = false;
+  clearInterval(timerInterval);
+  timeLeft = 60;
+  const x = lvlCases[idx];
+  document.getElementById('levelBadge').innerText = `⏱️ ${timeLeft}s`;
+  document.getElementById('progressText').innerText = `Case ${idx + 1} / 5`;
+  document.getElementById('caseTitle').innerText = x.t;
+  document.getElementById('caseText').innerText = x.q;
+  const w = document.getElementById('optionsWrap');
+  w.innerHTML = '';
+  (x.options || x.o).forEach((opt, i) => {
+  
+    const b = document.createElement('button');
+    b.className = 'option';
+    b.innerText = opt;
+    b.onclick = () => pickTimed(i, b);
+    w.appendChild(b);
+  });
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('levelBadge').innerText = `⏱️ ${timeLeft}s`;
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!done) {
+        done = true;
+        document.querySelectorAll('.option')[x.ans !== undefined ? x.ans : x.c].classList.add('correct');
+        
+        const f = document.getElementById('feedbackBox');
+        f.innerHTML = `<b>time Up!</b> ${x.exp || x.e || ''}`;
+        
+        f.style.display = 'block';
+        document.getElementById('nextBtn').style.display = 'block';
+      }
+    }
+  }, 1000);
+}
+
+function pickTimed(i, el) {
+  if (done) return;
+  done = true;
+  clearInterval(timerInterval);
+  const x = lvlCases[idx];
+  const all = document.querySelectorAll('.option');
+  if (i === (x.ans !== undefined ? x.ans : x.c)) {
+  
+    el.classList.add('correct');
+    score++;
+    rewardCorrectCase(`timed_${curSub}_${curTimedLvl}_${idx}`);
+    if (typeof recordAttempt === 'function') recordAttempt(true);
+    
+  } else {
+    el.classList.add('wrong');    
+    all[x.ans !== undefined ? x.ans : x.c].classList.add('correct');
+    
+    if (typeof recordAttempt === 'function') recordAttempt(false);
+    
+  }
+  const f = document.getElementById('feedbackBox');
+  f.innerHTML = `<b>Explanation:</b> ${x.exp || x.e || ''}`;
+  
+  f.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'block';
+}
+const timedSubjects = {
+  "Anatomy": {
+    1: [
+      {t:"Anatomy (Lvl 1)",q:"Which nerve is most commonly injured in fracture of the surgical neck of humerus?",o:["Radial nerve","Ulnar nerve","Axillary nerve","Median nerve"],c:2,e:"Axillary nerve wraps around the surgical neck of the humerus."},
+      {t:"Anatomy (Lvl 1)",q:"Wrist drop is caused by injury to which nerve?",o:["Median nerve","Ulnar nerve","Radial nerve","Axillary nerve"],c:2,e:"Radial nerve injury in the spiral groove of humerus."},
+      {t:"Anatomy (Lvl 1)",q:"Carpal tunnel syndrome compresses which nerve?",o:["Ulnar nerve","Median nerve","Radial nerve","Musculocutaneous nerve"],c:1,e:"Median nerve is compressed under the flexor retinaculum."},
+      {t:"Anatomy (Lvl 1)",q:"Winging of the scapula is due to paralysis of:",o:["Trapezius","Serratus anterior","Rhomboids","Latissimus dorsi"],c:1,e:"Long thoracic nerve supplies serratus anterior."},
+      {t:"Anatomy (Lvl 1)",q:"Which artery is felt in the anatomical snuffbox?",o:["Ulnar artery","Brachial artery","Radial artery","Axillary artery"],c:2,e:"Radial artery crosses the floor of the anatomical snuffbox."}
+    ],
+    2: [
+      {t:"Anatomy (Lvl 2)",q:"The 'unhappy triad' of the knee involves ACL, medial meniscus, and:",o:["LCL","MCL","PCL","Patellar tendon"],c:1,e:"O'Donoghue's triad affects ACL, MCL, and medial meniscus."},
+      {t:"Anatomy (Lvl 2)",q:"Trendelenburg sign is positive due to injury to which nerve?",o:["Inferior gluteal nerve","Superior gluteal nerve","Sciatic nerve","Femoral nerve"],c:1,e:"Superior gluteal nerve supplies gluteus medius and minimus."},
+      {t:"Anatomy (Lvl 2)",q:"Which muscle initiates abduction of the shoulder joint (0–15 degrees)?",o:["Deltoid","Supraspinatus","Infraspinatus","Teres minor"],c:1,e:"Supraspinatus initiates the first 15 degrees of abduction."},
+      {t:"Anatomy (Lvl 2)",q:"A 'claw hand' deformity is classically seen in injury to:",o:["Median nerve","Radial nerve","Ulnar nerve","Axillary nerve"],c:2,e:"Ulnar nerve palsy affects lumbricals and interossei."},
+      {t:"Anatomy (Lvl 2)",q:"Which structure passes through the foramen magnum?",o:["Maxillary artery","Spinal accessory nerve","Internal jugular vein","Trigeminal nerve"],c:1,e:"Spinal root of accessory nerve (CN XI) ascends through it."}
+    ],
+    3: [
+      {t:"Anatomy (Lvl 3)",q:"Which cranial nerve exits the brainstem from the dorsal aspect?",o:["Oculomotor (III)","Trochlear (IV)","Abducens (VI)","Trigeminal (V)"],c:1,e:"Trochlear nerve (CN IV) is the only cranial nerve to emerge dorsally."},
+      {t:"Anatomy (Lvl 3)",q:"The 'triangle of auscultation' is bounded by trapezius, latissimus dorsi, and:",o:["Rhomboid major","Medial border of scapula","Infraspinatus","Serratus anterior"],c:1,e:"Medial border of scapula forms the lateral boundary."},
+      {t:"Anatomy (Lvl 3)",q:"Which artery supplies the SA node in ~60% of the population?",o:["Left circumflex artery","Right coronary artery","LAD artery","Marginal artery"],c:1,e:"The right coronary artery supplies the SA node in about 60% of people."},
+      {t:"Anatomy (Lvl 3)",q:"Loss of gag reflex (afferent limb) indicates damage to:",o:["Vagus nerve (X)","Glossopharyngeal nerve (IX)","Hypoglossal nerve (XII)","Facial nerve (VII)"],c:1,e:"CN IX carries the afferent sensory limb of the gag reflex."},
+      {t:"Anatomy (Lvl 3)",q:"Which nerve passes through Guyon's canal?",o:["Median nerve","Radial nerve","Ulnar nerve","Musculocutaneous nerve"],c:2,e:"Ulnar nerve and artery pass through Guyon's canal at the wrist."}
+    ],    4: [ // Medium-Hard
+      {t:"Anatomy (Lvl 4)",q:"Which muscle forms the lateral boundary of the femoral triangle?",o:["Adductor longus","Sartorius","Pectineus","Gracilis"],c:1,e:"Femoral triangle is bounded laterally by sartorius, medially by adductor longus, and superiorly by inguinal ligament."},
+      {t:"Anatomy (Lvl 4)",q:"Damage to the recurrent laryngeal nerve during thyroidectomy causes:",o:["Loss of gag reflex","Hoarseness of voice","Loss of taste on anterior 2/3 tongue","Facial droop"],c:1,e:"Recurrent laryngeal nerve supplies all intrinsic muscles of larynx except cricothyroid."},
+      {t:"Anatomy (Lvl 4)",q:"Which artery is most commonly involved in an epidural (extradural) hematoma?",o:["Anterior cerebral artery","Middle meningeal artery","Posterior inferior cerebellar artery","Internal carotid artery"],c:1,e:"Middle meningeal artery runs beneath the pterion, the thinnest part of the lateral skull."},
+      {t:"Anatomy (Lvl 4)",q:"The 'boxer's muscle' refers to which muscle?",o:["Biceps brachii","Serratus anterior","Pectoralis major","Triceps brachii"],c:1,e:"Serratus anterior protracts the scapula during punching."},
+      {t:"Anatomy (Lvl 4)",q:"Which vein drains directly into the left renal vein instead of the IVC?",o:["Right gonadal vein","Left gonadal vein","Right suprarenal vein","Hepatic vein"],c:1,e:"Both left gonadal and left suprarenal veins drain into the left renal vein."}
+    ],
+    5: [ // Hard
+      {t:"Anatomy (Lvl 5)",q:"A fracture of the medial epicondyle of the humerus is most likely to injure:",o:["Radial nerve","Median nerve","Ulnar nerve","Axillary nerve"],c:2,e:"The ulnar nerve passes directly posterior to the medial epicondyle."},
+      {t:"Anatomy (Lvl 5)",q:"Which foramen transmits the middle meningeal artery into the cranial cavity?",o:["Foramen ovale","Foramen rotundum","Foramen spinosum","Foramen lacerum"],c:2,e:"Mnemonic: Ovale = V3, Rotundum = V2, Spinosum = Middle meningeal artery."},
+      {t:"Anatomy (Lvl 5)",q:"The 'anatomical position' of the appendix is most commonly:",o:["Pelvic","Retrocecal","Pre-ileal","Subcecal"],c:1,e:"Retrocecal position is the most common (~65% of cases)."},
+      {t:"Anatomy (Lvl 5)",q:"Which structure lies most medially inside the femoral sheath?",o:["Femoral artery","Femoral vein","Femoral nerve","Femoral canal"],c:3,e:"From lateral to medial inside the sheath: Artery, Vein, Canal (femoral nerve is outside)."},
+      {t:"Anatomy (Lvl 5)",q:"Loss of pain and temperature on the same side of face and opposite side of body indicates:",o:["Weber syndrome","Lateral medullary (Wallenberg) syndrome","Brown-Séquard syndrome","Horner syndrome"],c:1,e:"Due to PICA occlusion affecting spinal trigeminal nucleus and spinothalamic tract."}
+    ],
+    6: [ // Hard
+      {t:"Anatomy (Lvl 6)",q:"Which ligament prevents posterior displacement of the tibia on the femur?",o:["Anterior cruciate ligament","Posterior cruciate ligament","Medial collateral ligament","Lateral collateral ligament"],c:1,e:"PCL prevents posterior sliding of the tibia relative to the femur."},
+      {t:"Anatomy (Lvl 6)",q:"The 'triangle of Koch' is used to locate which cardiac structure?",o:["SA node","AV node","Bundle of His","Right coronary ostium"],c:1,e:"Triangle of Koch is an anatomical landmark for the AV node in the right atrium."},
+      {t:"Anatomy (Lvl 6)",q:"Which nerve is at highest risk during a carotid endarterectomy or submandibular gland surgery?",o:["Hypoglossal nerve (XII)","Accessory nerve (XI)","Optic nerve (II)","Abducens nerve (VI)"],c:0,e:"Hypoglossal nerve crosses superficially near the carotid bifurcation and submandibular region."},
+      {t:"Anatomy (Lvl 6)",q:"The porta hepatis contains all of the following structures EXCEPT:",o:["Portal vein","Proper hepatic artery","Common hepatic duct","Hepatic veins"],c:3,e:"Hepatic veins drain directly into the IVC on the posterior surface of the liver."},
+      {t:"Anatomy (Lvl 6)",q:"Which muscle unlocks the knee joint by laterally rotating the femur on a fixed tibia?",o:["Biceps femoris","Popliteus","Gastrocnemius","Plantaris"],c:1,e:"Popliteus is known as the 'key' that unlocks the fully extended knee."}
+    ],    7: [ // Expert
+      {t:"Anatomy (Lvl 7)",q:"Which nerve passes through the quadrangular space of the shoulder along with the posterior circumflex humeral artery?",o:["Radial nerve","Axillary nerve","Suprascapular nerve","Musculocutaneous nerve"],c:1,e:"The axillary nerve and posterior circumflex humeral artery pass through the quadrangular space."},
+      {t:"Anatomy (Lvl 7)",q:"The 'artery of Adamkiewicz' typically arises from the left side of the aorta between:",o:["T1–T4","T5–T8","T9–T12","L3–L5"],c:2,e:"It is the main arterial supply to the lower two-thirds of the spinal cord, usually arising at T9–T12."},
+      {t:"Anatomy (Lvl 7)",q:"A lesion of the chorda tympani nerve results in loss of:",o:["General sensation to anterior 2/3 tongue","Taste to anterior 2/3 tongue","Taste to posterior 1/3 tongue","Motor supply to tongue"],c:1,e:"Chorda tympani (branch of CN VII) carries taste fibers from the anterior two-thirds of the tongue."},
+      {t:"Anatomy (Lvl 7)",q:"Which muscle is the ONLY abductor of the vocal cords?",o:["Lateral cricoarytenoid","Posterior cricoarytenoid","Cricothyroid","Thyroarytenoid"],c:1,e:"Posterior cricoarytenoid is the sole abductor of the vocal folds (safety muscle of the larynx)."},
+      {t:"Anatomy (Lvl 7)",q:"The 'Calot's triangle' is bounded by the cystic duct, common hepatic duct, and:",o:["Inferior border of liver","Portal vein","Hepatic artery proper","Duodenum"],c:0,e:"It is an important surgical landmark during cholecystectomy containing the cystic artery."}
+    ],
+    8: [ // Expert
+      {t:"Anatomy (Lvl 8)",q:"Which nerve injury causes 'Saturday night palsy'?",o:["Median nerve at wrist","Ulnar nerve at elbow","Radial nerve in spiral groove","Axillary nerve at surgical neck"],c:2,e:"Compression of the radial nerve in the radial (spiral) groove causes wrist drop."},
+      {t:"Anatomy (Lvl 8)",q:"The 'bundle of Kent' is an abnormal accessory conduction pathway associated with:",o:["AV block","Wolff-Parkinson-White (WPW) syndrome","Long QT syndrome","Brugada syndrome"],c:1,e:"It directly connects the atria and ventricles, bypassing the AV node."},
+      {t:"Anatomy (Lvl 8)",q:"Which structure passes through the diaphragm at the level of T8?",o:["Esophagus","Aorta","Inferior vena cava (IVC)","Thoracic duct"],c:2,e:"Mnemonic: I8 10 Eggs At 12 (IVC at T8, Esophagus at T10, Aorta at T12)."},
+      {t:"Anatomy (Lvl 8)",q:"In the cavernous sinus, which cranial nerve runs directly inside the lumen alongside the internal carotid artery?",o:["Oculomotor (III)","Trochlear (IV)","Abducens (VI)","Ophthalmic (V1)"],c:2,e:"CN VI (Abducens) runs freely inside the sinus next to the ICA, making it the first affected in cavernous sinus thrombosis."},
+      {t:"Anatomy (Lvl 8)",q:"Which ligament connects the ovaries to the lateral pelvic wall and carries the ovarian vessels?",o:["Round ligament","Suspensory ligament (infundibulopelvic)","Uterosacral ligament","Cardinal ligament"],c:1,e:"The suspensory ligament of the ovary contains the ovarian artery, vein, and lymphatics."}
+    ],
+    9: [ // Master
+      {t:"Anatomy (Lvl 9)",q:"A patient has ptosis, miosis, and anhidrosis on the right side of the face. This indicates a lesion of:",o:["Oculomotor nerve","Sympathetic chain (Horner syndrome)","Facial nerve","Trigeminal nerve"],c:1,e:"Interruption of the oculosympathetic pathway causes the classic triad of Horner syndrome."},
+      {t:"Anatomy (Lvl 9)",q:"Which nucleus in the brainstem receives general visceral sensation via CN IX and CN X?",o:["Nucleus ambiguus","Solitary nucleus (Nucleus tractus solitarius)","Red nucleus","Vestibular nucleus"],c:1,e:"The solitary nucleus processes taste and visceral sensory information (like baroreceptor reflexes)."},
+      {t:"Anatomy (Lvl 9)",q:"The 'space of Disse' in the liver is located between:",o:["Hepatocytes and Kupffer cells","Sinusoidal endothelial cells and hepatocytes","Portal vein and hepatic artery","Two adjacent bile canaliculi"],c:1,e:"The perisinusoidal space of Disse contains hepatic stellate (Ito) cells that store Vitamin A."},
+      {t:"Anatomy (Lvl 9)",q:"Which arterial anastomosis connects the superior mesenteric artery (SMA) and inferior mesenteric artery (IMA)?",o:["Circle of Willis","Marginal artery of Drummond","Celiac trunk","Arcade of Riolan only"],c:1,e:"The marginal artery of Drummond provides crucial collateral circulation to the colon."},
+      {t:"Anatomy (Lvl 9)",q:"Damage to the inferior alveolar nerve most commonly causes numbness of the:",o:["Upper lip and cheek","Lower lip and chin","Tip of the tongue","Soft palate"],c:1,e:"It terminates as the mental nerve, supplying sensation to the lower lip and chin."}
+    ]
+    
+    
+  },
+  "Biochemistry": {
+    1: [
+      {t:"Biochemistry (Lvl 1)",q:"Which vitamin deficiency causes Scurvy?",o:["Vitamin A","Vitamin B1","Vitamin C","Vitamin D"],c:2,e:"Vitamin C deficiency impairs collagen synthesis."},
+      {t:"Biochemistry (Lvl 1)",q:"Which vitamin deficiency causes Beriberi?",o:["Vitamin B1 (Thiamine)","Vitamin B2","Vitamin B6","Vitamin B12"],c:0,e:"Thiamine deficiency leads to wet or dry beriberi."},
+      {t:"Biochemistry (Lvl 1)",q:"Pellagra is caused by deficiency of:",o:["Thiamine","Niacin (B3)","Folate","Biotin"],c:1,e:"Niacin (Vitamin B3) deficiency causes Pellagra."},
+      {t:"Biochemistry (Lvl 1)",q:"Which enzyme is deficient in Phenylketonuria (PKU)?",o:["Tyrosinase","Phenylalanine hydroxylase","Hexosaminidase A","Glucose-6-phosphatase"],c:1,e:"Inability to convert phenylalanine to tyrosine."},
+      {t:"Biochemistry (Lvl 1)",q:"Rate-limiting enzyme of glycolysis is:",o:["Hexokinase","Phosphofructokinase-1 (PFK-1)","Pyruvate kinase","Aldolase"],c:1,e:"PFK-1 is the main regulatory enzyme of glycolysis."}
+        ],
+    2: [
+      {t:"Biochemistry (Lvl 2)",q:"Which amino acid is the precursor of serotonin and melatonin?",o:["Tyrosine","Tryptophan","Histidine","Phenylalanine"],c:1,e:"Tryptophan is converted to serotonin and then melatonin."},
+      {t:"Biochemistry (Lvl 2)",q:"Which ketone body is NOT measured by the standard Rothera's test?",o:["Acetoacetate","Acetone","Beta-hydroxybutyrate","All are measured"],c:2,e:"Rothera's test detects acetoacetate and acetone, not beta-hydroxybutyrate."},
+      {t:"Biochemistry (Lvl 2)",q:"Maple syrup urine disease is due to deficiency of:",o:["Branched-chain alpha-keto acid dehydrogenase","Phenylalanine hydroxylase","Homogentisate oxidase","Cystathionine synthase"],c:0,e:"Causes accumulation of leucine, isoleucine, and valine."},
+      {t:"Biochemistry (Lvl 2)",q:"Which enzyme converts glucose-6-phosphate to glucose in the liver?",o:["Hexokinase","Glucokinase","Glucose-6-phosphatase","Pyruvate carboxylase"],c:2,e:"Deficiency of glucose-6-phosphatase causes Von Gierke disease."},
+      {t:"Biochemistry (Lvl 2)",q:"The rate-limiting enzyme of cholesterol synthesis is:",o:["HMG-CoA synthase","HMG-CoA reductase","Mevalonate kinase","Squalene epoxidase"],c:1,e:"Statins inhibit HMG-CoA reductase."}
+    ],
+    3: [
+      {t:"Biochemistry (Lvl 3)",q:"Which complex of the electron transport chain is inhibited by Cyanide?",o:["Complex I","Complex II","Complex III","Complex IV (Cytochrome c oxidase)"],c:3,e:"Cyanide and CO inhibit Complex IV, halting ATP production."},
+      {t:"Biochemistry (Lvl 3)",q:"Deficiency of which enzyme causes Lesch-Nyhan syndrome?",o:["Adenosine deaminase","HGPRT","Xanthine oxidase","PRPP synthetase"],c:1,e:"HGPRT deficiency impairs purine salvage, leading to hyperuricemia and self-mutilation."},
+      {t:"Biochemistry (Lvl 3)",q:"Which collagen type is primarily found in basement membranes?",o:["Type I","Type II","Type III","Type IV"],c:3,e:"Type IV collagen forms the structural meshwork of basement membranes."},
+      {t:"Biochemistry (Lvl 3)",q:"A positive Schilling test that corrects with intrinsic factor indicates:",o:["Chronic pancreatitis","Crohn's disease","Pernicious anemia","Bacterial overgrowth"],c:2,e:"Pernicious anemia is caused by lack of intrinsic factor from parietal cells."},
+      {t:"Biochemistry (Lvl 3)",q:"Which vitamin acts as a coenzyme for carboxylation reactions?",o:["Thiamine (B1)","Pyridoxine (B6)","Biotin (B7)","Cobalamin (B12)"],c:2,e:"Biotin is required for pyruvate, acetyl-CoA, and propionyl-CoA carboxylases."}
+    ]
+    
+  },
+  "Physiology": {
+    1: [
+      {t:"Physiology (Lvl 1)",q:"The pacemaker of the human heart is:",o:["AV node","Purkinje fibers","SA node","Bundle of His"],c:2,e:"SA node generates the fastest spontaneous impulse."},
+      {t:"Physiology (Lvl 1)",q:"Which hormone increases water reabsorption in the collecting duct?",o:["Aldosterone","ADH (Vasopressin)","ANP","Cortisol"],c:1,e:"ADH inserts aquaporin-2 channels in the collecting duct."},
+      {t:"Physiology (Lvl 1)",q:"Surfactant in the lungs is secreted by:",o:["Type I pneumocytes","Type II pneumocytes","Alveolar macrophages","Goblet cells"],c:1,e:"Type II pneumocytes produce surfactant."},
+      {t:"Physiology (Lvl 1)",q:"Normal resting membrane potential of a large nerve fiber is about:",o:["-30 mV","-70 mV","+35 mV","0 mV"],c:1,e:"Typically around -70 mV."},
+      {t:"Physiology (Lvl 1)",q:"Which part of the ECG represents ventricular depolarization?",o:["P wave","QRS complex","T wave","PR interval"],c:1,e:"QRS complex represents depolarization of the ventricles."}
+        ],
+    2: [
+      {t:"Physiology (Lvl 2)",q:"Which cells in the stomach secrete hydrochloric acid (HCl) and intrinsic factor?",o:["Chief cells","Parietal (oxyntic) cells","G cells","Mucous neck cells"],c:1,e:"Parietal cells secrete HCl and intrinsic factor in the stomach body."},
+      {t:"Physiology (Lvl 2)",q:"The oxygen-hemoglobin dissociation curve shifts to the RIGHT in all EXCEPT:",o:["Increased pCO2","Increased temperature","Increased 2,3-BPG","Increased pH (alkalosis)"],c:3,e:"Alkalosis (high pH) shifts the curve to the LEFT, increasing O2 affinity."},
+      {t:"Physiology (Lvl 2)",q:"Which ion is primarily responsible for the plateau phase (Phase 2) of the cardiac action potential?",o:["Sodium (Na+)","Potassium (K+)","Calcium (Ca2+)","Chloride (Cl-)"],c:2,e:"Slow L-type Ca2+ influx balances K+ efflux during Phase 2."},
+      {t:"Physiology (Lvl 2)",q:"Normal glomerular filtration rate (GFR) in a healthy adult is approximately:",o:["60 mL/min","90 mL/min","125 mL/min","180 mL/min"],c:2,e:"Average GFR is about 125 mL/min (or 180 L/day)."},
+      {t:"Physiology (Lvl 2)",q:"Which hormone is mainly responsible for milk ejection (let-down reflex)?",o:["Prolactin","Oxytocin","Estrogen","Progesterone"],c:1,e:"Oxytocin contracts myoepithelial cells; prolactin stimulates milk production."}
+    ],
+    3: [
+      {t:"Physiology (Lvl 3)",q:"Damage to which area of the brain causes Wernicke's (fluent) aphasia?",o:["Inferior frontal gyrus","Superior temporal gyrus","Precentral gyrus","Angular gyrus"],c:1,e:"Wernicke's area is in the posterior superior temporal gyrus (Brodmann 22)."},
+      {t:"Physiology (Lvl 3)",q:"Which mechanoreceptor adapts slowly and detects sustained pressure and skin stretch?",o:["Meissner's corpuscle","Pacinian corpuscle","Ruffini endings","Free nerve endings"],c:2,e:"Ruffini endings are slowly adapting receptors for stretch and joint angle."},
+      {t:"Physiology (Lvl 3)",q:"During the cardiac cycle, the 'c wave' in the jugular venous pulse (JVP) is due to:",o:["Atrial contraction","Bulging of the tricuspid valve into the right atrium","Passive atrial filling","Rapid ventricular filling"],c:1,e:"Occurs during isovolumetric ventricular contraction."},
+      {t:"Physiology (Lvl 3)",q:"Which substance is used to measure Renal Plasma Flow (RPF)?",o:["Inulin","Creatinine","Para-aminohippuric acid (PAH)","Urea"],c:2,e:"PAH is both filtered and secreted, clearing nearly 100% from renal plasma."},
+      {t:"Physiology (Lvl 3)",q:"In skeletal muscle, calcium binds to which protein to initiate contraction?",o:["Tropomyosin","Troponin C","Actin","Myosin"],c:1,e:"Ca2+ binding to Troponin C shifts tropomyosin to expose actin binding sites."}
+    ]
+    
+  }
+};
+
+
+function openTimedSubjects() {
+  show('timedSubjectScreen');
+  const tc = document.getElementById('tsCoins');
+  if (tc) tc.innerText = coins;
+  const sg = document.getElementById('subjectGrid');
+  sg.innerHTML = '';
+  Object.keys(timedSubjects).forEach(sub => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-primary';
+    b.innerText = `🩺 ${sub} (5 Cases)`;
+        b.onclick = () => openTimedLevels(sub);
+        
+    sg.appendChild(b);
+  });
+}
+
+function startTimedSubject(subjectName) {
+  isTimedMode = true;
+  const list = timedSubjects[subjectName] || [];
+  lvlCases = [...list].sort(() => 0.5 - Math.random()).slice(0, 5);
+  idx = 0;
+  score = 0;
+  show('quizScreen');
+  loadTimedQ();
+}
+let curSub = '';
+let curTimedLvl = 1;
+let subUnlocked = JSON.parse(localStorage.getItem('mv_sub_u') || '{"Anatomy":1,"Biochemistry":1,"Physiology":1}');
+
+function openTimedLevels(sub) {
+  curSub = sub;
+  show('timedLevelScreen');
+  document.getElementById('tlTitle').innerText = `${sub} Levels`;
+  const tlc = document.getElementById('tlCoins');
+  if (tlc) tlc.innerText = coins;
+  const grid = document.getElementById('timedLevelGrid');
+  grid.innerHTML = '';
+  grid.style.overflowY = 'auto';
+grid.style.maxHeight = '65vh';
+
+  const u = subUnlocked[sub] || 1;
+  const subData = timedSubjects[sub] || {};
+const totalLevels = Object.keys(subData).length;
+for (let i = 1; i <= totalLevels; i++) {
+
+    const btn = document.createElement('button');
+    if (i <= u) {
+      btn.className = 'lvl-tile';
+      btn.innerHTML = `<span class="lvl-steth">🩺</span><span class="lvl-plus">+</span>${i}<span class="lvl-ecg">─∧∨─</span>`;
+      btn.onclick = () => startTimedSubjectLevel(sub, i);
+    } else {
+      btn.className = 'lvl-tile locked';
+      btn.disabled = true;
+      btn.innerHTML = `<span class="lvl-steth">🩺</span><span class="lvl-plus">+</span>${i}<span class="lvl-ecg">─∧∨─</span><span class="lvl-lock">🔒</span>`;
+    }
+    grid.appendChild(btn);
+  }
+}
+
+function startTimedSubjectLevel(sub, lvl) {
+  isTimedMode = true;
+  curSub = sub;
+  curTimedLvl = lvl;
+    const subData = timedSubjects[sub] || {};
+  lvlCases = subData[lvl] || subData[1] || [];
+  
+  idx = 0;
+  score = 0;
+  show('quizScreen');
+  loadTimedQ();
+}
+function goBackFromResult() {
+  if (isTimedMode) {
+    isTimedMode = false;
+    clearInterval(timerInterval);
+    openTimedLevels(curSub);
+  } else {
+    openLevels();
+  }
+}
+function goBackFromQuiz() {
+  clearInterval(timerInterval);
+  if (isTimedMode) {
+    isTimedMode = false;
+    openTimedLevels(curSub);
+  } else {
+    openLevels();
+  }
+}
+// --- Coins & Diamonds (First-Time Only Reward System) ---
+let rewardedLevels = JSON.parse(localStorage.getItem('medvaid_rewarded')) || {};
+let answeredCases = JSON.parse(localStorage.getItem('medvaid_answered')) || {};
+
+function saveEconomy() {
+  localStorage.setItem('medvaid_rewarded', JSON.stringify(rewardedLevels));
+  localStorage.setItem('medvaid_answered', JSON.stringify(answeredCases));
+  // Juno UI update function call (jethi coins & diamonds screen par update thay)
+  if (typeof ui === 'function') ui();
+}
+
+// 1 sacha jawab par +10 Coins (Only First Time)
+function rewardCorrectCase(caseKey) {
+  if (!answeredCases[caseKey]) {
+    answeredCases[caseKey] = true;
+    coins += 10;
+    saveEconomy();
+    return 10;
+  }
+  return 0; // Repeat case = 0 coins
+}
+
+// Level complete / unlock bonus (Only First Time)
+function rewardLevelComplete(mode, subject, lvl, score, total) {
+  const levelKey = mode === 'timed' ? `timed_${subject}_${lvl}` : `offline_${lvl}`;
+  let gainedCoins = 0;
+  let gainedDiamonds = 0;
+
+  if (score === total && !rewardedLevels[levelKey]) {
+    rewardedLevels[levelKey] = true;
+    if (mode === 'timed') {
+      gainedCoins += 50;
+      gainedDiamonds += 2;
+
+      let allNineDone = true;
+      for (let i = 1; i <= 9; i++) {
+        if (!rewardedLevels[`timed_${subject}_${i}`]) {
+          allNineDone = false;
+          break;
+        }
+      }
+      const subMasterKey = `timed_master_${subject}`;
+      if (allNineDone && !rewardedLevels[subMasterKey]) {
+        rewardedLevels[subMasterKey] = true;
+        gainedDiamonds += 20;
+      }
+    } else {
+      gainedCoins += 100;
+      gainedDiamonds += 5;
+    }
+
+    coins += gainedCoins;
+    diamonds += gainedDiamonds;
+    saveEconomy();
+  }
+  return { gainedCoins, gainedDiamonds };
+}
+
+ui();
+</script>
+
+<script src="level_game.js"></script>
+<script src="anatomy.js"></script>
+<script src="biochemistry.js"></script>
+<script src="physiology.js"></script>
+<script src="pathology.js"></script>
+<script src="pharmacology.js"></script>
+<script src="microbiology.js"></script>
+<script src="psm.js"></script>
+<script src="fmt.js"></script>
+<script src="profile.js"></script>
+<script src="rules.js"></script>
+<script src="kbc.js"></script>
+<script src="wordpuzzle.js"></script>
+<script src="general_medicine.js"></script>
+<script src="general_surgery.js"></script>
+<script src="obg.js"></script>
+<script src="pediatrics.js"></script>
+<script src="orthopaedics.js"></script>
+<script src="ent.js"></script>
+<script src="ophthalmology.js"></script>
+<script src="dermatology.js"></script>
+<script src="psychiatry.js"></script>
+<script src="anaesthesiology.js"></script>
+<script src="radiology.js"></script>
+
+
+
+<!-- MedVaid Login Popup -->
+<div id="mv-login-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:99999; align-items:center; justify-content:center; font-family:sans-serif;">
+  <div style="background:#1a1a2e; color:#fff; padding:28px 24px; border-radius:16px; width:88%; max-width:340px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
+    <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
+    <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
+    
+    <button id="mv-google-btn" style="width:100%; padding:12px; margin-bottom:12px; border:none; border-radius:10px; background:#fff; color:#222; font-size:15px; font-weight:bold; cursor:pointer;">
+      Continue with Google
+    </button>
+    
+    <button id="mv-guest-btn" style="width:100%; padding:12px; border:1px solid #4e5d94; border-radius:10px; background:transparent; color:#fff; font-size:15px; cursor:pointer;">
+      Play as Guest
+    </button>
+    
+    <p id="mv-login-msg" style="margin:14px 0 0; font-size:13px; color:#ff6b6b;"></p>
+  </div>
+</div>
+
+<!-- Firebase Login Logic -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAytxNhUuV0E5_y9qi7ubbuKZvX82nid4g",
+    authDomain: "medvaid.firebaseapp.com",
+    projectId: "medvaid",
+    storageBucket: "medvaid.firebasestorage.app",
+    messagingSenderId: "1047873063498",
+    appId: "1:1047873063498:web:6c9b48a2f8952c00b0b4b3",
+    measurementId: "G-E0GWVE6M5T"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const overlay = document.getElementById("mv-login-overlay");
+  const msg = document.getElementById("mv-login-msg");
+
+  // User login thay to popup bandh
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      overlay.style.display = "none";
+      localStorage.setItem("mv_user_uid", user.uid);
+      localStorage.setItem("mv_user_name", user.displayName || "Guest Player");
+    } else {
+      overlay.style.display = "flex";
+    }
+  });
+
+  // Google Login
+  document.getElementById("mv-google-btn").addEventListener("click", async () => {
+    msg.textContent = "Opening Google Login...";
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      msg.textContent = "Google error: " + e.message;
+    }
+  });
+
+  // Guest Login
+  document.getElementById("mv-guest-btn").addEventListener("click", async () => {
+    msg.textContent = "Entering as Guest...";
+    try {
+      await signInAnonymously(auth);
+    } catch (e) {
+      msg.textContent = "Guest error: " + e.message;
+    }
+  });
+</script>
+
+</script>
+<!-- Firebase Push Notification Logic -->
+<script type="module">
+  import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAytxNhUuV0E5_y9qi7ubbuKZvX82nid4g",
+    
+    authDomain: "medvaid.firebaseapp.com",
+    projectId: "medvaid",
+    storageBucket: "medvaid.firebasestorage.app",
+    messagingSenderId: "1047873063498",
+    appId: "1:1047873063498:web:6c9b48a2f8952c00b0b4b3",
+    measurementId: "G-E0GWVE6M5T"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const messaging = getMessaging(app);
+
+  async function enableNotifications() {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        const token = await getToken(messaging, {
+          vapidKey: "BOna3Dsn1QVFYKmX4GZhacq4U-YvqJd9RlNNEE6UXWehVKwBP9Z_vKYMzhVTjn5xAqaDsax6ckBhAG4DGtjMKjw",
+          serviceWorkerRegistration: reg
+        });
+        console.log("MedVaid FCM Token:", token);
+        localStorage.setItem("mv_fcm_token", token);
+      }
+    } catch (err) {
+      console.log("Notification setup error:", err);
+    }
+  }
+
+  // User game khole tyare permission mage
+  window.addEventListener("load", enableNotifications);
+
+  // Jyare game khulli hoy tyare notification aave
+  onMessage(messaging, (payload) => {
+    const title = payload.notification?.title || "MedVaid New Case";
+    const body = payload.notification?.body || "Navo case aavi gayo chhe!";
+    alert(title + "\n" + body);
+  });
+</script>
+<!-- Firebase Cloud Save (Auto-Save Progress) -->
+<script type="module">
+  import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAytxNhUuV0E5_y9qi7ubbuKZvX82nid4g",
+    
+    authDomain: "medvaid.firebaseapp.com",
+    projectId: "medvaid",
+    storageBucket: "medvaid.firebasestorage.app",
+    messagingSenderId: "1047873063498",
+    appId: "1:1047873063498:web:6c9b48a2f8952c00b0b4b3",
+    measurementId: "G-E0GWVE6M5T"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Badho localStorage data Firebase ma save karva
+  window.mvSaveToCloud = async function() {
+    const user = auth.currentUser;
+    if (!user) return;
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      data[key] = localStorage.getItem(key);
+    }
+    try {
+      await setDoc(doc(db, "players", user.uid), {
+        gameData: data,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      console.log("MedVaid Progress Saved to Cloud!");
+    } catch (e) {
+      console.log("Cloud Save Error:", e);
+    }
+  };
+
+  // User login kare tyare teno junno data pacho lavva
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, "players", user.uid));
+      if (snap.exists() && snap.data().gameData) {
+        const saved = snap.data().gameData;
+        for (const key in saved) {
+          localStorage.setItem(key, saved[key]);
+        }
+        console.log("MedVaid Progress Loaded from Cloud!");
+      } else {
+        // Navo user hoy to teno haal no data save kari do
+        window.mvSaveToCloud();
+      }
+    } catch (e) {
+      console.log("Cloud Load Error:", e);
+    }
+  });
+
+  // Dar 15 second e automatically save thase
+  setInterval(() => {
+    window.mvSaveToCloud();
+  }, 15000);
+</script>
+<script src="daily_questions.js"></script>
+<script src="daily_attendance.js"></script>
+<script>
+// 1. Coin & Diamond auto-save wrapper
+function saveCurrency() {
+    if (typeof coins !== 'undefined') localStorage.setItem('mv_c', coins);
+    if (typeof diamonds !== 'undefined') localStorage.setItem('mv_d', diamonds);
+}
+
+// Button no color automatic update karva mate
+function updateDailyClaimBtn() {
+  const btn = document.getElementById('dailyClaimBtn');
+  if (!btn) return;
+
+  const today = new Date().toISOString().split('T')[0];
+  const lastClaim = localStorage.getItem('mv_last_daily');
+
+  if (lastClaim === today) {
+    // Lai lidho hoy to Green color
+    btn.innerText = '✅ Claimed Today';
+    btn.style.background = 'rgba(22, 163, 74, 0.25)';
+    btn.style.color = '#4ade80';
+    btn.style.border = '1px solid #22c55e';
+    btn.style.opacity = '0.85';
+  } else {
+    // Levano baki hoy to Golden color
+    btn.innerText = '💎 Claim Daily 2 Diamonds';
+    btn.style.background = 'linear-gradient(135deg, #f59e0b, #b45309)';
+    btn.style.color = '#ffffff';
+    btn.style.border = '1px solid #fcd34d';
+    btn.style.opacity = '1';
+  }
+}
+
+// 2. Daily Reward: 2 Diamonds every day
+function claimDailyReward() {
+  const today = new Date().toISOString().split('T')[0];
+  const lastClaim = localStorage.getItem('mv_last_daily');
+
+  if (lastClaim === today) {
+    alert("You have already claimed today's Diamonds!");
+    updateDailyClaimBtn();
+    return;
+  }
+
+  if (typeof diamonds === 'undefined') window.diamonds = parseInt(localStorage.getItem('mv_d') || '0', 10);
+  diamonds += 2;
+  localStorage.setItem('mv_d', diamonds);
+  localStorage.setItem('mv_last_daily', today);
+
+  const dEl = document.getElementById('diamonds');
+  if (dEl) dEl.innerText = diamonds;
+
+  updateDailyClaimBtn(); // Color turant Green thai jase!
+  alert("Congratulations! You received 2 Diamonds!");
+}
+
+// App load thay tyare button no color set karo
+window.addEventListener('DOMContentLoaded', updateDailyClaimBtn);
+
+// 4. 12x12 Word Puzzle Generator (Straight Aadu, Ubhu, Trasu + No Repeat)
+function create12x12Puzzle(wordsList) {
+  const size = 12;
+  // Duplicate words kadhi nakho ane filter karo
+  const uniqueWords = [...new Set(
+    wordsList
+      .map(w => String(w).trim().toUpperCase())
+      .filter(w => w.length > 0 && w.length <= size)
+  )];
+
+  let grid = Array.from({ length: size }, () => Array(size).fill(""));
+  let placedWords = [];
+
+  // Fakta sidhi lines: Aadu (→), Ubhu (↓), Trasu (↘ ane ↙)
+  const directions = [
+    { dr: 0, dc: 1 },   // Aadu (Left to Right)
+    { dr: 1, dc: 0 },   // Ubhu (Top to Bottom)
+    { dr: 1, dc: 1 },   // Trasu (Top-Left to Bottom-Right)
+    { dr: 1, dc: -1 }   // Trasu (Top-Right to Bottom-Left)
+  ];
+
+  for (let word of uniqueWords) {
+    let placed = false, attempts = 0;
+    while (!placed && attempts < 200) {
+      attempts++;
+      const dir = directions[Math.floor(Math.random() * directions.length)];
+      const r0 = Math.floor(Math.random() * size);
+      const c0 = Math.floor(Math.random() * size);
+
+      // End position grid ni andar chhe ke nahi te check karo
+      const endR = r0 + dir.dr * (word.length - 1);
+      const endC = c0 + dir.dc * (word.length - 1);
+      if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
+
+      let ok = true;
+      for (let i = 0; i < word.length; i++) {
+        const r = r0 + dir.dr * i;
+        const c = c0 + dir.dc * i;
+        if (grid[r][c] !== "" && grid[r][c] !== word[i]) {
+          ok = false;
+          break;
+        }
+      }
+
+      if (ok) {
+        for (let i = 0; i < word.length; i++) {
+          const r = r0 + dir.dr * i;
+          const c = c0 + dir.dc * i;
+          grid[r][c] = word[i];
+        }
+        placedWords.push(word);
+        placed = true;
+      }
+    }
+  }
+
+  // Khali jagya random letters thi bhari do
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (grid[r][c] === "") {
+        grid[r][c] = abc[Math.floor(Math.random() * abc.length)];
+      }
+    }
+  }
+
+  return { grid, placedWords };
+}
+</script>
+<script>
+  (function () {
+    // 1. App open thay tyare j history ma ek base entry muki do
+    // Jethi sidhu app bandh na thay
+    if (!history.state || !history.state.medvaidBase) {
+      history.replaceState({ medvaidBase: true }, "", "#home");
+      history.pushState({ step: "ready" }, "", "#app");
+    }
+
+    // 2. Koi pan button click thay tyare history ma ek navo step umero
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const text = (btn.innerText || "").toLowerCase();
+      if (!text.includes("back") && !text.includes("home") && !text.includes("←")) {
+        history.pushState({ step: Date.now() }, "", "#app");
+      }
+    });
+
+    // 3. Phone nu Back button dabave tyare
+    window.addEventListener("popstate", function () {
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const activeBackBtn = buttons.find((btn) => {
+        const isVisible = btn.offsetParent !== null;
+        if (!isVisible) return false;
+        const text = (btn.innerText || "").toLowerCase();
+        const onclick = (btn.getAttribute("onclick") || "").toLowerCase();
+        return (
+          text.includes("←") ||
+          text.includes("back") ||
+          text.includes("home") ||
+          onclick.includes("back") ||
+          onclick.includes("menu")
+        );
+      });
+
+      if (activeBackBtn) {
+        activeBackBtn.click();
+        // Fari history ma ek step rakhvo jethi next back button par app bandh na thay
+        history.pushState({ step: Date.now() }, "", "#app");
+      } else {
+        // Jo Home screen par j ho ane koi Back button na hoy to:
+        // App bandh na thava mate fari state push kari do (jo exit karvu hoy to aa line kadhi nakhjo)
+        history.pushState({ step: "stay" }, "", "#home");
+      }
+    });
+  })();
+</script>
+<div id="friendModeModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#0f172a; color:#fff; border-radius:16px; padding:20px; width:100%; max-width:360px; border:1px solid #1e293b;">
+    <h3 style="margin:0 0 6px;">Play with Friends</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:#94a3b8;">Mode પસંદ કરો</p>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="friend-mode-btn" data-mode="1v1">1 vs 1</button>
+      <button type="button" class="friend-mode-btn" data-mode="2v2">2 vs 2 (Team)</button>
+      <button type="button" class="friend-mode-btn" data-mode="4v4">4 vs 4 (Team)</button>
+    </div>
+
+    <button type="button" id="closeFriendModeModal" style="margin-top:14px; width:100%; padding:10px; border-radius:10px; background:#1e293b; color:#fff; border:none;">
+      Close
+    </button>
+  </div>
+</div>
+ <script>
+const friendBtn = document.getElementById("playWithFriendsBtn"); // તમારા existing button નો id
+const modal = document.getElementById("friendModeModal");
+const closeBtn = document.getElementById("closeFriendModeModal");
+
+let selectedFriendMode = null;
+
+friendBtn?.addEventListener("click", () => {
+  modal.style.display = "flex";
+});
+
+closeBtn?.addEventListener("click", () => {
+  modal.style.display = "none";
+});
+
+document.querySelectorAll(".friend-mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectedFriendMode = btn.dataset.mode; // "1v1" | "2v2" | "4v4"
+    modal.style.display = "none";
+    document.dispatchEvent(
+      new CustomEvent("friendModeSelected", { detail: { mode: selectedFriendMode } })
+    );
+  });
+});
+</script>
+<div id="friendLobbyModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#0f172a; color:#fff; border-radius:16px; padding:20px; width:100%; max-width:380px; border:1px solid #1e293b;">
+    <h3 id="lobbyModeTitle" style="margin:0 0 6px;">Room Lobby</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:#94a3b8;">નવો code બનાવો અથવા મિત્રનો code નાખો</p>
+
+    <button type="button" id="createRoomBtn" style="width:100%; padding:12px; border-radius:10px; background:#2563eb; color:#fff; border:none; font-weight:600;">
+      Create Code
+    </button>
+
+    <div id="createdCodeBox" style="display:none; margin-top:12px; padding:12px; border-radius:10px; background:#1e293b; text-align:center;">
+      <div style="font-size:12px; color:#94a3b8;">Your Room Code</div>
+      <div id="roomCodeText" style="font-size:24px; font-weight:700; letter-spacing:3px; margin:4px 0;"></div>
+      <button type="button" id="copyCodeBtn" style="padding:6px 12px; border-radius:8px; background:#334155; color:#fff; border:none; font-size:12px;">
+        Copy Code
+      </button>
+    </div>
+
+    <hr style="border:none; border-top:1px solid #1e293b; margin:16px 0;">
+
+    <div style="display:flex; gap:8px;">
+      <input id="joinCodeInput" type="text" maxlength="6" placeholder="Enter Code" style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid #334155; background:#020617; color:#fff; text-transform:uppercase;">
+      <button type="button" id="joinRoomBtn" style="padding:10px 14px; border-radius:10px; background:#16a34a; color:#fff; border:none; font-weight:600;">
+        Join
+      </button>
+    </div>
+
+    <p id="lobbyStatusMsg" style="margin:10px 0 0; font-size:12px; color:#fbbf24; min-height:18px;"></p>
+
+    <button type="button" id="closeLobbyModal" style="margin-top:12px; width:100%; padding:10px; border-radius:10px; background:#1e293b; color:#fff; border:none;">
+      Back
+    </button>
+  </div>
+</div>
+ <script>
+const lobbyModal = document.getElementById("friendLobbyModal");
+const lobbyTitle = document.getElementById("lobbyModeTitle");
+const createRoomBtn = document.getElementById("createRoomBtn");
+const createdCodeBox = document.getElementById("createdCodeBox");
+const roomCodeText = document.getElementById("roomCodeText");
+const copyCodeBtn = document.getElementById("copyCodeBtn");
+const joinCodeInput = document.getElementById("joinCodeInput");
+const joinRoomBtn = document.getElementById("joinRoomBtn");
+const lobbyStatusMsg = document.getElementById("lobbyStatusMsg");
+const closeLobbyModal = document.getElementById("closeLobbyModal");
+
+let activeMode = "1v1";
+let currentRoomCode = null;
+
+function generateRoomCode(len = 6) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < len; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+document.addEventListener("friendModeSelected", (e) => {
+  activeMode = e.detail?.mode || "1v1";
+  lobbyTitle.textContent = `Play with Friends (${activeMode.replace("v", " vs ")})`;
+  createdCodeBox.style.display = "none";
+  lobbyStatusMsg.textContent = "";
+  joinCodeInput.value = "";
+  lobbyModal.style.display = "flex";
+});
+
+closeLobbyModal?.addEventListener("click", () => {
+  lobbyModal.style.display = "none";
+});
+
+createRoomBtn?.addEventListener("click", () => {
+  currentRoomCode = generateRoomCode(6);
+  roomCodeText.textContent = currentRoomCode;
+  createdCodeBox.style.display = "block";
+  lobbyStatusMsg.textContent = "Code ready! Friend join kare tyare match start thase.";
+
+  document.dispatchEvent(
+    new CustomEvent("friendRoomCreated", {
+      detail: { mode: activeMode, code: currentRoomCode },
+    })
+  );
+});
+
+copyCodeBtn?.addEventListener("click", async () => {
+  if (!currentRoomCode) return;
+  try {
+    await navigator.clipboard.writeText(currentRoomCode);
+    lobbyStatusMsg.textContent = "Code copied!";
+  } catch {
+    lobbyStatusMsg.textContent = `Code: ${currentRoomCode}`;
+  }
+});
+
+joinRoomBtn?.addEventListener("click", () => {
+  const code = joinCodeInput.value.trim().toUpperCase();
+  if (code.length < 4) {
+    lobbyStatusMsg.textContent = "Valid code nakho.";
+    return;
+  }
+  currentRoomCode = code;
+  lobbyStatusMsg.textContent = `Joining ${code}...`;
+
+  document.dispatchEvent(
+    new CustomEvent("friendRoomJoined", {
+      detail: { mode: activeMode, code },
+    })
+  );
+});
+ </script>
+<script type="module">
+import { createFriendRoom, joinFriendRoom, watchFriendRoom } from "./friend_firebase.js";
+
+// તમારા existing question bank array (દા.ત. ALL_QUESTIONS) સાથે connect કરો
+const getQuestionBank = () => window.ALL_QUESTIONS || [];
+const getCurrentUser = () => ({
+  uid: window.currentUserUid || "guest_" + sessionStorage.getItem("mv_uid"),
+  name: window.currentUserName || "Student",
+});
+
+if (!sessionStorage.getItem("mv_uid")) {
+  sessionStorage.setItem("mv_uid", Math.random().toString(36).slice(2, 9));
+}
+
+let unsubscribeRoom = null;
+
+document.addEventListener("friendRoomCreated", async (e) => {
+  const { mode, code } = e.detail;
+  const user = getCurrentUser();
+  try {
+    await createFriendRoom({
+      code,
+      mode,
+      uid: user.uid,
+      name: user.name,
+      questionBank: getQuestionBank(),
+    });
+    unsubscribeRoom?.();
+    unsubscribeRoom = watchFriendRoom(code, (room) => {
+      document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
+    });
+  } catch (err) {
+    lobbyStatusMsg.textContent = err.message;
+  }
+});
+
+document.addEventListener("friendRoomJoined", async (e) => {
+  const { code } = e.detail;
+  const user = getCurrentUser();
+  try {
+    await joinFriendRoom({ code, uid: user.uid, name: user.name });
+    lobbyStatusMsg.textContent = "Joined! Waiting for match start...";
+    unsubscribeRoom?.();
+    unsubscribeRoom = watchFriendRoom(code, (room) => {
+      document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
+    });
+  } catch (err) {
+    lobbyStatusMsg.textContent = err.message;
+  }
+});
+
+</script>
+<div id="friendQuizModal" style="display:none; position:fixed; inset:0; background:#020617; color:#fff; z-index:1100; overflow-y:auto; padding:16px;">
+  <div style="max-width:520px; margin:0 auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span id="fqProgress">Q 1 / 10</span>
+      <span id="fqTimer" style="font-weight:700; color:#38bdf8;">01:00</span>
+    </div>
+
+    <div id="fqTeamBadge" style="font-size:12px; color:#94a3b8; margin-bottom:8px;"></div>
+    <h3 id="fqQuestionText" style="margin:0 0 12px; line-height:1.4;"></h3>
+    <div id="fqOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+    <div id="fqTeammateInfo" style="margin-top:12px; font-size:12px; color:#fbbf24;"></div>
+
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button type="button" id="fqNextBtn" style="flex:1; padding:12px; border-radius:10px; background:#2563eb; color:#fff; border:none; font-weight:600;">Next</button>
+      <button type="button" id="fqSubmitBtn" style="display:none; flex:1; padding:12px; border-radius:10px; background:#16a34a; color:#fff; border:none; font-weight:600;">Submit</button>
+    </div>
+
+    <div id="fqResultBox" style="display:none; margin-top:18px; padding:14px; border-radius:12px; background:#0f172a; border:1px solid #1e293b;"></div>
+  </div>
+</div>
+
+</body>
+</html>

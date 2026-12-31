@@ -1,0 +1,67 @@
+if (typeof timedSubjects !== 'undefined') {
+  timedSubjects["Orthopaedics"] = {
+    1: [
+      { t: "Upper Limb Trauma", q: "Classic 'dinner fork deformity' of the wrist is seen in:", options: ["Colles' fracture", "Smith's fracture", "Barton's fracture", "Scaphoid fracture"], ans: 0, exp: "Extra-articular distal radius fracture with dorsal displacement and angulation." },
+      { t: "Upper Limb Trauma", q: "Tenderness in the anatomical snuffbox after a fall on an outstretched hand suggests:", options: ["Scaphoid fracture", "Lunate dislocation", "Colles' fracture", "Bennett's fracture"], ans: 0, exp: "High risk of avascular necrosis (AVN) of the proximal pole due to retrograde blood supply." },
+      { t: "Fracture Basics", q: "Most common bone fractured in the human body?", options: ["Clavicle", "Radius", "Tibia", "Femur"], ans: 0, exp: "Usually fractures at the junction of the middle and lateral thirds." },
+      { t: "Dislocations", q: "Most commonly dislocated major joint in the body?", options: ["Shoulder (Glenohumeral) joint", "Hip joint", "Elbow joint", "Knee joint"], ans: 0, exp: "Anterior dislocation is the most common; axillary nerve (regimental badge area) is at risk." },
+      { t: "Fracture Healing", q: "Correct sequence of fracture healing stages is:", options: ["Hematoma → Soft callus → Hard callus → Remodeling", "Hard callus → Soft callus → Hematoma → Remodeling", "Remodeling → Hematoma → Soft callus → Hard callus", "Soft callus → Hematoma → Remodeling → Hard callus"], ans: 0, exp: "Hematoma formation initiates the inflammatory phase of bone repair." }
+    ],
+    2: [
+      { t: "Nerve Injuries", q: "Fracture of the shaft of the humerus classically injures which nerve, causing wrist drop?", options: ["Radial nerve", "Median nerve", "Ulnar nerve", "Axillary nerve"], ans: 0, exp: "Runs in the spiral (radial) groove of the humerus." },
+      { t: "Nerve Injuries", q: "Most common complication of a supracondylar fracture of the humerus in children?", options: ["Volkmann's Ischemic Contracture (VIC) / Cubitus varus", "Myositis ossificans", "Non-union", "Wrist drop"], ans: 0, exp: "Brachial artery injury can cause forearm compartment syndrome leading to VIC; gunstock deformity (cubitus varus) is the most common late complication." },
+      { t: "Nerve Injuries", q: "Claw hand deformity is caused by injury to which nerve?", options: ["Ulnar nerve", "Radial nerve", "Median nerve", "Musculocutaneous nerve"], ans: 0, exp: "Hyperextension at MCP and flexion at IP joints of the ring and little fingers." },
+      { t: "Nerve Injuries", q: "Foot drop is classically caused by injury to which nerve at the neck of the fibula?", options: ["Common peroneal nerve", "Tibial nerve", "Femoral nerve", "Obturator nerve"], ans: 0, exp: "Loss of dorsiflexion and eversion of the foot." },
+      { t: "Emergencies", q: "Earliest and most reliable clinical sign of acute Compartment Syndrome?", options: ["Pain out of proportion & pain on passive stretch", "Loss of distal pulses", "Pallor", "Paralysis"], ans: 0, exp: "Pulselessness is a very late sign; emergency fasciotomy is the definitive treatment." }
+    ],
+    3: [
+      { t: "Lower Limb Trauma", q: "An elderly woman falls and presents with a shortened, externally rotated lower limb. Most likely diagnosis?", options: ["Fracture neck of femur / Intertrochanteric fracture", "Posterior hip dislocation", "Anterior hip dislocation", "Shaft of femur fracture"], ans: 0, exp: "Posterior hip dislocation causes flexion, adduction, and internal rotation." },
+      { t: "Lower Limb Trauma", q: "Dashboard injury to a flexed knee typically causes:", options: ["Posterior dislocation of the hip", "Anterior dislocation of the hip", "Patella dislocation", "Ankle sprain"], ans: 0, exp: "Sciatic nerve is most commonly injured in posterior hip dislocation." },
+      { t: "Emergencies", q: "Classic triad of Fat Embolism Syndrome following a long bone fracture (femur/tibia)?", options: ["Hypoxemia (respiratory distress), neurological changes, petechial rash", "Fever, hypotension, bradycardia", "Pain, pallor, pulselessness", "Jaundice, fever, RUQ pain"], ans: 0, exp: "Typically presents 24-72 hours after long bone trauma." },
+      { t: "Bone Infections", q: "Most common causative organism of acute hematogenous Osteomyelitis in children?", options: ["Staphylococcus aureus", "Salmonella", "Pseudomonas", "Streptococcus"], ans: 0, exp: "Salmonella is classically associated with osteomyelitis in sickle cell disease." },
+      { t: "Bone Infections", q: "Dead necrotic bone surrounded by new living bone (involucrum) in chronic osteomyelitis is called:", options: ["Sequestrum", "Cloaca", "Osteophyte", "Callus"], ans: 0, exp: "Cloaca is the opening in the involucrum through which pus/sequestra discharge." }
+    ],
+    4: [
+      { t: "Pediatric Ortho", q: "Trendelenburg sign is positive due to weakness of which muscle group?", options: ["Hip abductors (Gluteus medius & minimus)", "Hip flexors", "Hip adductors", "Quadriceps"], ans: 0, exp: "Pelvis drops on the unsupported (opposite) side when standing on the affected leg." },
+      { t: "Pediatric Ortho", q: "Ortolani and Barlow tests are used to screen newborns for:", options: ["Developmental Dysplasia of the Hip (DDH)", "Perthes disease", "SCFE", "Clubfoot"], ans: 0, exp: "Barlow dislocates an unstable hip; Ortolani reduces a dislocated hip." },
+      { t: "Pediatric Ortho", q: "Most widely accepted conservative method to treat Congenital Talipes Equinovarus (CTEV / Clubfoot)?", options: ["Ponseti method (serial casting)", "Dennis Browne splint alone", "Immediate surgery", "Traction"], ans: 0, exp: "CAVE sequence of correction: Cavus, Adductus, Varus, Equinus." },
+      { t: "Pediatric Ortho", q: "A 6-year-old boy presents with painless limp and limited hip abduction/internal rotation (avascular necrosis of femoral head):", options: ["Legg-Calvé-Perthes disease", "SCFE", "Septic arthritis", "DDH"], ans: 0, exp: "Idiopathic osteonecrosis of the proximal femoral epiphysis." },
+      { t: "Pediatric Ortho", q: "Salter-Harris classification is used for:", options: ["Epiphyseal (growth plate) injuries in children", "Open fractures", "Pelvic fractures", "Spinal cord injuries"], ans: 0, exp: "Type II is the most common; Type V (crush injury) has the worst prognosis." }
+    ],
+    5: [
+      { t: "Bone Tumors", q: "Most common primary malignant bone tumor in children and adolescents (around the knee)?", options: ["Osteosarcoma", "Ewing's sarcoma", "Chondrosarcoma", "Multiple myeloma"], ans: 0, exp: "Shows 'Codman's triangle' and 'sunburst' appearance on X-ray in the metaphysis." },
+      { t: "Bone Tumors", q: "Diaphyseal bone tumor with 'onion-skin' periosteal reaction on X-ray?", options: ["Ewing's sarcoma", "Osteosarcoma", "Giant cell tumor", "Osteoid osteoma"], ans: 0, exp: "Associated with t(11;22) translocation; small round blue cell tumor." },
+      { t: "Bone Tumors", q: "Classic 'soap-bubble' appearance in the epiphysis of a young adult after skeletal maturity?", options: ["Giant Cell Tumor (Osteoclastoma)", "Osteosarcoma", "Ewing's sarcoma", "Enchondroma"], ans: 0, exp: "Locally aggressive tumor typically found around the distal femur/proximal tibia." },
+      { t: "Bone Tumors", q: "Benign bone tumor causing severe night pain relieved dramatically by Aspirin/NSAIDs?", options: ["Osteoid osteoma", "Osteochondroma", "Chondroma", "Osteosarcoma"], ans: 0, exp: "Shows a radiolucent nidus (<1.5 cm) surrounded by reactive cortical sclerosis." },
+      { t: "Bone Tumors", q: "Most common benign bone tumor overall?", options: ["Osteochondroma (Exostosis)", "Osteoid osteoma", "Enchondroma", "Giant cell tumor"], ans: 0, exp: "Cartilage-capped bony outgrowth arising from the metaphysis." }
+    ],
+    6: [
+      { t: "Spine", q: "Most common site of Tuberculosis of the spine (Pott's disease)?", options: ["Thoracolumbar junction (lower thoracic / upper lumbar)", "Cervical spine", "Sacrum", "Coccyx"], ans: 0, exp: "Starts at the paradiscal region; may cause gibbus deformity and cold abscess." },
+      { t: "Spine", q: "'Bamboo spine' on X-ray with sacroiliitis in a young male suggests:", options: ["Ankylosing Spondylitis", "Rheumatoid Arthritis", "Osteoarthritis", "Pott's spine"], ans: 0, exp: "Strongly associated with HLA-B27." },
+      { t: "Spine", q: "Straight Leg Raising (SLR) test (Lasegue sign) is positive in:", options: ["Lumbar disc prolapse (Sciatica)", "Cervical spondylosis", "Osteoporosis", "Scoliosis"], ans: 0, exp: "Pain radiating below the knee between 30° and 70° indicates nerve root compression (L4-L5/L5-S1 most common)." },
+      { t: "Arthritis", q: "Heberden's nodes (DIP joints) and Bouchard's nodes (PIP joints) are classic for:", options: ["Osteoarthritis", "Rheumatoid Arthritis", "Gout", "Psoriatic Arthritis"], ans: 0, exp: "RA typically spares DIP joints and presents with morning stiffness > 1 hour." },
+      { t: "Arthritis", q: "Needle-shaped, negatively birefringent crystals on joint aspiration confirm:", options: ["Gout (Monosodium urate)", "Pseudogout (CPPD)", "Septic arthritis", "Rheumatoid arthritis"], ans: 0, exp: "Pseudogout shows rhomboid-shaped, positively birefringent crystals." }
+    ],
+    7: [
+      { t: "Soft Tissue", q: "Phalen's test and Tinel's sign are used to diagnose compression of which nerve in Carpal Tunnel Syndrome?", options: ["Median nerve", "Ulnar nerve", "Radial nerve", "Axillary nerve"], ans: 0, exp: "Causes tingling/numbness in the lateral 3.5 digits." },
+      { t: "Soft Tissue", q: "Finkelstein's test is pathognomonic for:", options: ["De Quervain's tenosynovitis", "Tennis elbow", "Trigger finger", "Carpal tunnel syndrome"], ans: 0, exp: "Inflammation of APL and EPB tendons at the radial styloid." },
+      { t: "Soft Tissue", q: "Tennis elbow (Lateral epicondylitis) involves inflammation of the origin of:", options: ["Extensor carpi radialis brevis (common extensor origin)", "Common flexor origin", "Biceps tendon", "Triceps tendon"], ans: 0, exp: "Golfer's elbow involves the medial epicondyle (common flexor origin)." },
+      { t: "Knee Injuries", q: "Lachman test is the most sensitive clinical test for tearing of the:", options: ["Anterior Cruciate Ligament (ACL)", "Posterior Cruciate Ligament (PCL)", "Medial meniscus", "Lateral collateral ligament"], ans: 0, exp: "Performed at 20-30° of knee flexion; anterior drawer is done at 90°." },
+      { t: "Knee Injuries", q: "McMurray's test is performed to diagnose tears of the:", options: ["Meniscus (Medial/Lateral)", "ACL", "PCL", "Patellar tendon"], ans: 0, exp: "Unhappy triad of O'Donoghue involves ACL, MCL, and medial meniscus." }
+    ],
+    8: [
+      { t: "Trauma", q: "Monteggia fracture-dislocation is a fracture of the proximal ulna with dislocation of the:", options: ["Radial head", "Distal radioulnar joint", "Elbow joint", "Scaphoid"], ans: 0, exp: "Galeazzi is a fracture of the distal radius with dislocation of the distal radioulnar joint (DRUJ)." },
+      { t: "Trauma", q: "Jefferson's fracture is a burst fracture of which vertebra?", options: ["Atlas (C1)", "Axis (C2)", "C7", "T12"], ans: 0, exp: "Hangman's fracture is a traumatic spondylolisthesis of C2 (Axis)." },
+      { t: "Metabolic Bone", q: "Looser's zones (pseudofractures) on X-ray in adults are characteristic of:", options: ["Osteomalacia", "Osteoporosis", "Paget's disease", "Hyperparathyroidism"], ans: 0, exp: "Due to defective mineralization of osteoid (Vitamin D deficiency in adults)." },
+      { t: "Metabolic Bone", q: "A T-score of <= -2.5 on DEXA scan defines:", options: ["Osteoporosis", "Osteopenia", "Normal bone density", "Osteomalacia"], ans: 0, exp: "Osteopenia is a T-score between -1.0 and -2.5." },
+      { t: "Fracture Basics", q: "Gustilo-Anderson classification is used to grade:", options: ["Open (compound) fractures", "Closed fractures", "Burn depth", "Spinal cord injury"], ans: 0, exp: "Helps guide antibiotic coverage and surgical management of soft tissue wounds." }
+    ],
+    9: [
+      { t: "Hand & Wrist", q: "Mallet finger is caused by avulsion/rupture of which tendon at the distal phalanx?", options: ["Extensor tendon (terminal slip)", "Flexor digitorum profundus", "Flexor digitorum superficialis", "Lumbrical"], ans: 0, exp: "Results in inability to actively extend the DIP joint." },
+      { t: "Hand & Wrist", q: "Jersey finger is caused by avulsion of which tendon?", options: ["Flexor digitorum profundus (FDP)", "Extensor tendon", "Flexor digitorum superficialis", "Palmaris longus"], ans: 0, exp: "Inability to flex the DIP joint, typically of the ring finger." },
+      { t: "Orthopaedic Infections", q: "Kocher's criteria are used to differentiate pediatric septic arthritis of the hip from:", options: ["Transient synovitis", "Perthes disease", "SCFE", "Osteomyelitis"], ans: 0, exp: "Includes fever >38.5°C, non-weight bearing, ESR >40, WBC >12,000." },
+      { t: "Lower Limb Trauma", q: "Jones fracture occurs at which anatomical location in the foot?", options: ["Base of 5th metatarsal (metaphyseal-diaphyseal junction)", "Neck of talus", "Calcaneus", "Navicular"], ans: 0, exp: "Poor blood supply gives it a high risk of non-union." },
+      { t: "Pediatric Ortho", q: "Sprengel's deformity is congenital elevation of the:", options: ["Scapula", "Clavicle", "Patella", "First rib"], ans: 0, exp: "Often associated with Klippel-Feil syndrome." }
+    ]
+  };
+}

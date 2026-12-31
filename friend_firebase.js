@@ -1,0 +1,114 @@
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+  onSnapshot,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { FRIEND_MODES, createMatchPayload } from "./friend_mode.js";
+
+// તમારા Firebase config સાથે બદલો
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID",
+};
+
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+export const db = getFirestore(app);
+
+export async function createFriendRoom({ code, mode, uid, name, questionBank = [], subject = null, excludeIds = [] }) {
+  const cfg = FRIEND_MODES[mode] || FRIEND_MODES["1v1"];
+  const maxPlayers = cfg.teamSize * 2;
+  const match = createMatchPayload({ mode, subject, questionBank, count: 10, excludeIds });
+
+  const roomRef = doc(db, "rooms", code);
+  await setDoc(roomRef, {
+    code,
+    mode,
+    teamSize: cfg.teamSize,
+    maxPlayers,
+    status: "waiting",
+    createdAt: serverTimestamp(),
+    startedAt: null,
+    questionIds: match.questionIds,
+    questions: match.questions, // MVP માટે; પાછળથી server/rules hygiene રાખવી
+    perQuestionSec: 60,
+    teams: {
+      A: { score: 0, submittedAt: null, members: { [uid]: { name, personalScore: 0 } } },
+      B: { score: 0, submittedAt: null, members: {} },
+    },
+    votes: {},
+  });
+
+  return roomRef;
+}
+
+export async function joinFriendRoom({ code, uid, name }) {
+  const roomRef = doc(db, "rooms", code);
+  const snap = await getDoc(roomRef);
+  if (!snap.exists()) throw new Error("Room code મળ્યો નથી.");
+
+  const data = snap.data();
+  const teamSize = data.teamSize || 1;
+  const teamA = data.teams?.A?.members || {};
+  const teamB = data.teams?.B?.members || {};
+
+  const alreadyInA = Boolean(teamA[uid]);
+  const alreadyInB = Boolean(teamB[uid]);
+
+  let assignedTeam = alreadyInA ? "A" : alreadyInB ? "B" : null;
+  if (!assignedTeam) {
+    if (Object.keys(teamA).length < teamSize) assignedTeam = "A";
+    else if (Object.keys(teamB).length < teamSize) assignedTeam = "B";
+    else throw new Error("Room full થઈ ગયો છે.");
+  }
+
+  const updates = {
+    [`teams.${assignedTeam}.members.${uid}`]: { name, personalScore: 0 },
+  };
+
+  const countA = Object.keys(teamA).length + (assignedTeam === "A" && !alreadyInA ? 1 : 0);
+  const countB = Object.keys(teamB).length + (assignedTeam === "B" && !alreadyInB ? 1 : 0);
+
+  if (countA === teamSize && countB === teamSize && data.status === "waiting") {
+    updates.status = "active";
+    updates.startedAt = serverTimestamp();
+  }
+
+  await updateDoc(roomRef, updates);
+  return { team: assignedTeam, room: data };
+}
+
+export function watchFriendRoom(code, callback) {
+  return onSnapshot(doc(db, "rooms", code), (snap) => {
+    if (snap.exists()) callback({ id: snap.id, ...snap.data() });
+  });
+}
+export async function submitFriendVote({ code, qIndex, team, uid, option }) {
+  const roomRef = doc(db, "rooms", code);
+  await updateDoc(roomRef, {
+    [`votes.q_${qIndex}.${team}.${uid}`]: { option, ts: Date.now() },
+  });
+}
+
+export async function finalizeFriendMatch({ code, room, uid, personalScore, teamScore }) {
+  const roomRef = doc(db, "rooms", code);
+  const team = Object.keys(room.teams?.A?.members || {}).includes(uid) ? "A" : "B";
+  const otherTeam = team === "A" ? "B" : "A";
+  const updates = {
+    [`teams.${team}.members.${uid}.personalScore`]: personalScore,
+    [`teams.${team}.score`]: teamScore,
+    [`teams.${team}.submittedAt`]: serverTimestamp(),
+  };
+  if (room.teams?.[otherTeam]?.submittedAt) {
+    updates.status = "finished";
+  }
+  await updateDoc(roomRef, updates);
+}
