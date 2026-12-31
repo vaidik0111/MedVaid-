@@ -76,9 +76,53 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
 }
-
+.lobby-wrap{max-width:720px;margin:16px auto;padding:16px;font-family:system-ui,sans-serif}
+.lobby-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team-card,.extra-card{border:1px solid #d0d7de;border-radius:12px;padding:12px;background:#fff}
+.extra-card{margin-top:12px}
+.team-head{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.player-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.player-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f6f8fa}
+.host-actions{display:flex;gap:4px}
+.host-actions button{padding:4px 8px;font-size:12px;cursor:pointer}
+.lobby-footer{margin-top:16px;text-align:center}
+.lobby-msg{font-size:14px;color:#57606a;margin-bottom:8px}
+.btn-play{width:100%;padding:12px;font-size:16px;font-weight:700;border-radius:10px;cursor:pointer}
+.btn-play:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{padding:8px 12px;border-radius:8px;cursor:pointer}
+@media(max-width:600px){.teams-grid{grid-template-columns:1fr}}
+        
 </style>
 </head>
+    <section id="lobbyScreen" class="screen lobby-wrap">
+  <div class="lobby-top">
+    <div>
+      <h2 id="lobbyTitle">Lobby — 2 vs 2</h2>
+      <p id="lobbyCodeText">Code: ------</p>
+    </div>
+    <button id="lobbyLeaveBtn" type="button" class="btn-secondary">Leave</button>
+  </div>
+  <div class="teams-grid">
+    <div class="team-card">
+      <div class="team-head"><span>Team 1</span><span id="team1Count">0/2</span></div>
+      <ul id="team1List" class="player-list"></ul>
+    </div>
+    <div class="team-card">
+      <div class="team-head"><span>Team 2</span><span id="team2Count">0/2</span></div>
+      <ul id="team2List" class="player-list"></ul>
+    </div>
+  </div>
+  <div class="extra-card">
+    <div class="team-head"><span>Extra</span><span id="extraCount">0</span></div>
+    <ul id="extraList" class="player-list"></ul>
+    <button id="extraBackBtn" type="button" class="btn-secondary" style="display:none;">Back to Friend Mode</button>
+  </div>
+  <div class="lobby-footer">
+    <p id="lobbyStatusMsg" class="lobby-msg">Waiting for balanced teams...</p>
+    <button id="lobbyPlayBtn" type="button" class="btn-play" disabled>Play</button>
+  </div>
+    </section>
 <body>
 
 <main class="screen active" id="startScreen">
