@@ -12,13 +12,15 @@ import { FRIEND_MODES, createMatchPayload } from "./friend_mode.js";
 
 // તમારા Firebase config સાથે બદલો
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "SENDER_ID",
-  appId: "APP_ID",
+  apiKey: "AIzaSyAytxNhUuV0ES_y9qi7ubbuK...", // screenshot માંથી આખું key જોઈને copy કરજો
+  authDomain: "medvaid.firebaseapp.com",
+  projectId: "medvaid",
+  storageBucket: "medvaid.firebasestorage.app", // અથવા "medvaid.appspot.com" (તમારા config મુજબ)
+  messagingSenderId: "1047673063498",
+  appId: "1:1047673063498:web:6c9b48a2f89...", // screenshot માંથી આખું appId જોઈને copy કરજો
+  measurementId: "G-E0GWVE6M5T"
 };
+
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 export const db = getFirestore(app);
