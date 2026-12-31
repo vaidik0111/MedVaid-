@@ -1322,26 +1322,42 @@ joinRoomBtn?.addEventListener("click", () => {
   currentRoomCode = code;
   lobbyStatusMsg.textContent = `Joining ${code}...`;
 
-  const box = document.getElementById("joinLoadingBox");
-  const st = document.getElementById("joinStatusText");
-  const pctEl = document.getElementById("joinPercentText");
-  const bar = document.getElementById("joinProgressBar");
-  const sub = document.getElementById("joinSubText");
+  let overlay = document.getElementById("mvJoinOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "mvJoinOverlay";
+    overlay.style.cssText =
+      "position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;";
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:340px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:18px;color:#fff;text-align:center;">
+        <div id="mvJoinTitle" style="font-size:16px;font-weight:700;color:#facc15;margin-bottom:8px;">Joining ${code}...</div>
+        <div style="width:100%;height:12px;background:#1e293b;border-radius:999px;overflow:hidden;">
+          <div id="mvJoinBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .1s linear;"></div>
+        </div>
+        <div id="mvJoinPct" style="margin-top:10px;font-size:22px;font-weight:800;color:#38bdf8;">0%</div>
+        <div id="mvJoinSub" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Connecting to room...</div>
+      </div>`;
+    document.body.appendChild(overlay);
+  }
 
-  if (box) box.style.display = "block";
-  if (st) st.textContent = `Joining ${code}...`;
-  if (sub) sub.textContent = "Connecting to room...";
+  overlay.style.display = "flex";
+  const titleEl = document.getElementById("mvJoinTitle");
+  const barEl = document.getElementById("mvJoinBar");
+  const pctEl = document.getElementById("mvJoinPct");
+  const subEl = document.getElementById("mvJoinSub");
 
   let p = 0;
+  if (titleEl) titleEl.textContent = `Joining ${code}...`;
+  if (barEl) barEl.style.width = "0%";
   if (pctEl) pctEl.textContent = "0%";
-  if (bar) bar.style.width = "0%";
+  if (subEl) subEl.textContent = "Connecting to room...";
 
   clearInterval(window.__joinPctTimer);
   window.__joinPctTimer = setInterval(() => {
     p = Math.min(95, p + 5);
+    if (barEl) barEl.style.width = `${p}%`;
     if (pctEl) pctEl.textContent = `${p}%`;
-    if (bar) bar.style.width = `${p}%`;
-    if (sub) sub.textContent = p < 50 ? "Syncing room..." : "Preparing match...";
+    if (subEl) subEl.textContent = p < 50 ? "Syncing room..." : "Preparing match...";
   }, 80);
 
   document.dispatchEvent(
@@ -1391,6 +1407,9 @@ document.addEventListener("friendRoomJoined", async (e) => {
   const user = getCurrentUser();
   try {
     await joinFriendRoom({ code, uid: user.uid, name: user.name });
+ const ov = document.getElementById("mvJoinOverlay");
+if (ov) setTimeout(() => { ov.style.display = "none"; }, 400);
+      
     lobbyStatusMsg.textContent = "Joined! Waiting for match start...";
       clearInterval(window.__joinPctTimer);
 const pctEl = document.getElementById("joinPercentText");
