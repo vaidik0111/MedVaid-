@@ -1234,16 +1234,17 @@ document.querySelectorAll(".friend-mode-btn").forEach((btn) => {
     </div>
 
     <p id="lobbyStatusMsg" style="margin:10px 0 0; font-size:12px; color:#fbbf24; min-height:18px;"></p>
-<div id="joinLoadingBox" class="join-loader hidden" aria-live="polite">
-      <div class="loader-header">
-        <span id="joinStatusText">Joining...</span>
-        <span id="joinPercentText">0%</span>
-      </div>
-      <div class="loader-track">
-        <div id="joinProgressBar" class="loader-fill"></div>
-      </div>
-      <small id="joinSubText" class="loader-sub">Connecting to room...</small>
+<div id="joinLoadingBox" class="join-loader" style="display:none;" aria-live="polite">
+  <div class="loader-header">
+    <span id="joinStatusText">Joining...</span>
+    <span id="joinPercentText">0%</span>
+  </div>
+  <div class="loader-track">
+    <div id="joinProgressBar" class="loader-fill"></div>
+  </div>
+  <small id="joinSubText" class="loader-sub">Connecting to room...</small>
 </div>
+      
     <button type="button" id="closeLobbyModal" style="margin-top:12px; width:100%; padding:10px; border-radius:10px; background:#1e293b; color:#fff; border:none;">
      
         Back  </button>
@@ -1317,31 +1318,35 @@ joinRoomBtn?.addEventListener("click", () => {
     lobbyStatusMsg.textContent = "Valid code nakho.";
     return;
   }
+
   currentRoomCode = code;
   lobbyStatusMsg.textContent = `Joining ${code}...`;
-let box = document.getElementById("joinLoadingBox");
-if (!box) {
-  box = document.createElement("div");
-  box.id = "joinLoadingBox";
-  box.className = "join-loader";
-  box.innerHTML = `<div class="loader-header"><span id="joinStatusText"></span><span id="joinPercentText">0%</span></div><div class="loader-track"><div id="joinProgressBar" class="loader-fill"></div></div><small id="joinSubText" class="loader-sub">Connecting...</small>`;
-  const anchor = document.getElementById("lobbyStatusMsg") || joinCodeInput?.parentElement;
-  anchor?.insertAdjacentElement("afterend", box);
-}
-box.style.display = "block";
-let p = 0;
-clearInterval(window.__joinPctTimer);
-window.__joinPctTimer = setInterval(() => {
-  p = Math.min(95, p + 5);
-  document.getElementById("joinStatusText").textContent = `Joining ${code}...`;
-  document.getElementById("joinPercentText").textContent = `${p}%`;
-  document.getElementById("joinProgressBar").style.width = `${p}%`;
-}, 80);
-    
+
+  const box = document.getElementById("joinLoadingBox");
+  const st = document.getElementById("joinStatusText");
+  const pctEl = document.getElementById("joinPercentText");
+  const bar = document.getElementById("joinProgressBar");
+  const sub = document.getElementById("joinSubText");
+
+  if (box) box.style.display = "block";
+  if (st) st.textContent = `Joining ${code}...`;
+  if (sub) sub.textContent = "Connecting to room...";
+
+  let p = 0;
+  if (pctEl) pctEl.textContent = "0%";
+  if (bar) bar.style.width = "0%";
+
+  clearInterval(window.__joinPctTimer);
+  window.__joinPctTimer = setInterval(() => {
+    p = Math.min(95, p + 5);
+    if (pctEl) pctEl.textContent = `${p}%`;
+    if (bar) bar.style.width = `${p}%`;
+    if (sub) sub.textContent = p < 50 ? "Syncing room..." : "Preparing match...";
+  }, 80);
+
   document.dispatchEvent(
-    new CustomEvent("friendRoomJoined", {
-      detail: { mode: activeMode, code },
-    })
+    new CustomEvent("friendRoomJoined", { detail: { mode: activeMode, code } })
+  
   );
 });
  </script>
