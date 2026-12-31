@@ -1234,10 +1234,19 @@ document.querySelectorAll(".friend-mode-btn").forEach((btn) => {
     </div>
 
     <p id="lobbyStatusMsg" style="margin:10px 0 0; font-size:12px; color:#fbbf24; min-height:18px;"></p>
-
+<div id="joinLoadingBox" class="join-loader hidden" aria-live="polite">
+      <div class="loader-header">
+        <span id="joinStatusText">Joining...</span>
+        <span id="joinPercentText">0%</span>
+      </div>
+      <div class="loader-track">
+        <div id="joinProgressBar" class="loader-fill"></div>
+      </div>
+      <small id="joinSubText" class="loader-sub">Connecting to room...</small>
+</div>
     <button type="button" id="closeLobbyModal" style="margin-top:12px; width:100%; padding:10px; border-radius:10px; background:#1e293b; color:#fff; border:none;">
-      Back
-    </button>
+     
+        Back  </button>
   </div>
 </div>
  <script>
@@ -1250,6 +1259,8 @@ const copyCodeBtn = document.getElementById("copyCodeBtn");
 const joinCodeInput = document.getElementById("joinCodeInput");
 const joinRoomBtn = document.getElementById("joinRoomBtn");
 const lobbyStatusMsg = document.getElementById("lobbyStatusMsg");
+         
+     
 const closeLobbyModal = document.getElementById("closeLobbyModal");
 
 let activeMode = "1v1";
