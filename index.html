@@ -22,7 +22,12 @@
 .loader-track{width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
 .loader-fill{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .12s linear}
 .loader-sub{display:block;margin-top:6px;font-size:12px;color:#cbd5e1}
-    
+.join-loader{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(15,28,56,.92);border:1px solid rgba(255,255,255,.15)}
+.loader-header{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#facc15;margin-bottom:6px}
+.loader-track{width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.loader-fill{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .12s linear}
+.loader-sub{display:block;margin-top:5px;font-size:11px;color:#cbd5e1}
+            
 *{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#fff;overflow:hidden}
 .screen{display:none;position:relative;width:100%;height:100%;flex-direction:column}
@@ -1303,7 +1308,25 @@ joinRoomBtn?.addEventListener("click", () => {
   }
   currentRoomCode = code;
   lobbyStatusMsg.textContent = `Joining ${code}...`;
-
+let box = document.getElementById("joinLoadingBox");
+if (!box) {
+  box = document.createElement("div");
+  box.id = "joinLoadingBox";
+  box.className = "join-loader";
+  box.innerHTML = `<div class="loader-header"><span id="joinStatusText"></span><span id="joinPercentText">0%</span></div><div class="loader-track"><div id="joinProgressBar" class="loader-fill"></div></div><small id="joinSubText" class="loader-sub">Connecting...</small>`;
+  const anchor = document.getElementById("lobbyStatusMsg") || joinCodeInput?.parentElement;
+  anchor?.insertAdjacentElement("afterend", box);
+}
+box.style.display = "block";
+let p = 0;
+clearInterval(window.__joinPctTimer);
+window.__joinPctTimer = setInterval(() => {
+  p = Math.min(95, p + 5);
+  document.getElementById("joinStatusText").textContent = `Joining ${code}...`;
+  document.getElementById("joinPercentText").textContent = `${p}%`;
+  document.getElementById("joinProgressBar").style.width = `${p}%`;
+}, 80);
+    
   document.dispatchEvent(
     new CustomEvent("friendRoomJoined", {
       detail: { mode: activeMode, code },
