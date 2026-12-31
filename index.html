@@ -8,6 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-E0GWVE6M5T');
+
 </script>
     
 <meta charset="UTF-8">
@@ -15,6 +16,13 @@
 <title>MedVaid</title>
 <link rel="manifest" href="manifest.json">
 <style>
+    .hidden{display:none!important}
+.join-loader{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(15,28,56,.92);border:1px solid rgba(255,255,255,.15)}
+.loader-header{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:#facc15;margin-bottom:8px}
+.loader-track{width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.loader-fill{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .12s linear}
+.loader-sub{display:block;margin-top:6px;font-size:12px;color:#cbd5e1}
+    
 *{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#fff;overflow:hidden}
 .screen{display:none;position:relative;width:100%;height:100%;flex-direction:column}
@@ -1345,12 +1353,24 @@ document.addEventListener("friendRoomJoined", async (e) => {
   try {
     await joinFriendRoom({ code, uid: user.uid, name: user.name });
     lobbyStatusMsg.textContent = "Joined! Waiting for match start...";
+      clearInterval(window.__joinPctTimer);
+const pctEl = document.getElementById("joinPercentText");
+const bar = document.getElementById("joinProgressBar");
+const sub = document.getElementById("joinSubText");
+if (pctEl) pctEl.textContent = "100%";
+if (bar) bar.style.width = "100%";
+if (sub) sub.textContent = "Joined! Starting game...";
+      
     unsubscribeRoom?.();
     unsubscribeRoom = watchFriendRoom(code, (room) => {
       document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
     });
   } catch (err) {
     lobbyStatusMsg.textContent = err.message;
+    clearInterval(window.__joinPctTimer);
+const sub = document.getElementById("joinSubText");
+if (sub) sub.textContent = err.message || "Join failed";
+    
   }
 });
 
