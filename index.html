@@ -127,7 +127,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
 <main class="screen active" id="startScreen">
   <div class="poster-wrap">
     <img class="poster" src="medvaid_starting_poster.png" alt="MedVaid Poster">
-<button onclick="event.stopPropagation(); document.getElementById('mv-login-overlay').style.display='none'; show('menuScreen');" style="
+<button onclick="event.preventDefault(); const o=document.getElementById('mv-login-overlay'); if(o) o.style.setProperty('display','none','important'); const s=document.getElementById('startScreen'); if(s) s.classList.remove('active'); const m=document.getElementById('menuScreen'); if(m){ m.classList.remove('hidden'); m.classList.add('active'); m.style.setProperty('display','flex','important'); }" style="
     
   position: fixed;
   bottom: 12%;
