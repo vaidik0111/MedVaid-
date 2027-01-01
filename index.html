@@ -847,7 +847,15 @@ ui();
   }
 
   const menuScreen = document.getElementById("menuScreen");
-const poster = document.querySelector("main") || document.getElementById("posterScreen") || document.getElementById("poster");
+   const startBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+  /start/i.test(b.textContent || "")
+);
+const poster =
+  document.querySelector("main") ||
+  document.getElementById("posterScreen") ||
+  document.getElementById("startScreen") ||
+  (startBtn ? startBtn.closest("section, div, main") : null);
+      
 if (menuScreen) {
   menuScreen.classList.add("hidden");
   menuScreen.style.setProperty("display", "none", "important");
@@ -868,12 +876,7 @@ if (poster) {
 });
     
         
-    document.getElementById("homeBackBtn")?.addEventListener("click", () => {
-  const menuScreen = document.getElementById("menuScreen");
-  const posterMain = document.querySelector("main");
-  if (menuScreen) menuScreen.classList.remove("active");
-  if (posterMain) posterMain.style.display = "";
-});
+    
     
 </script>
 
