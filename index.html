@@ -824,17 +824,33 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
 ui();
     window.mvDismissedByBack = false;
     
-    document.getElementById("mv-back-btn")?.addEventListener("click", () => {
+    
+  document.addEventListener("click", (e) => {
+  const backBtn = e.target.closest("#mv-back-btn, #homeBackBtn");
+  if (!backBtn) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
   const overlay = document.getElementById("mv-login-overlay");
-  if (overlay) {
-      window.mvDismissedByBack = true;
-      
-    overlay.classList.add("hidden");
-    overlay.style.setProperty("display", "none", "important");
+  const isOverlayOpen = overlay && getComputedStyle(overlay).display !== "none";
+
+  if (backBtn.id === "mv-back-btn" || isOverlayOpen) {
+    window.mvDismissedByBack = true;
+    if (overlay) {
+      overlay.classList.add("hidden");
+      overlay.style.setProperty("display", "none", "important");
+    }
+    const posterMain = document.querySelector("main");
+    if (posterMain) posterMain.style.display = "";
+    return;
   }
+
+  const menuScreen = document.getElementById("menuScreen");
   const posterMain = document.querySelector("main");
+  if (menuScreen) menuScreen.classList.add("hidden");
   if (posterMain) posterMain.style.display = "";
-});
+}, true);  
     
   document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
