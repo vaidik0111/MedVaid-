@@ -878,13 +878,13 @@ const poster =
   document.getElementById("startScreen") ||
   (startBtn ? startBtn.closest("section, div, main") : null);
             
-}
+
 
  if (poster) {
   poster.classList.remove("hidden");
   poster.style.setProperty("display", "block", "important");
   }
-});
+
     
 document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
