@@ -847,10 +847,16 @@ ui();
   }
 
   const menuScreen = document.getElementById("menuScreen");
-  const posterMain = document.querySelector("main");
-  if (menuScreen) menuScreen.classList.add("hidden");
-  if (posterMain) posterMain.style.display = "";
-}, true);  
+const poster = document.querySelector("main") || document.getElementById("posterScreen") || document.getElementById("poster");
+if (menuScreen) {
+  menuScreen.classList.add("hidden");
+  menuScreen.style.setProperty("display", "none", "important");
+}
+if (poster) {
+  poster.classList.remove("hidden");
+  poster.style.setProperty("display", "block", "important");
+}
+      
     
   document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
