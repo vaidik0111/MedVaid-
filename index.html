@@ -1628,6 +1628,37 @@ if (sub) sub.textContent = err.message || "Join failed";
   </div>
 </div>
 <script>console.log("START_CHECK", typeof openMenu, typeof show);</script>
-         
+<script>
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const txt = (btn.textContent || "").toLowerCase();
+  if (!btn.closest("#menuScreen") || !txt.includes("offline")) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const login = document.getElementById("mv-login-overlay");
+  if (login) {
+    login.classList.add("hidden");
+    login.style.setProperty("display", "none", "important");
+  }
+
+  document.querySelectorAll(".screen").forEach((s) => {
+    s.classList.remove("active");
+    s.style.setProperty("display", "none", "important");
+  });
+
+  const off = document.getElementById("offlineMenuScreen");
+  if (!off) {
+    alert("offlineMenuScreen nathi malto");
+    return;
+  }
+  off.classList.remove("hidden");
+  off.classList.add("active");
+  off.style.setProperty("display", "flex", "important");
+}, true);
+     
+</script>         
 </body>
 </html>
