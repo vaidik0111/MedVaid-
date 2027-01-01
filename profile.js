@@ -57,8 +57,10 @@ function openProfilePopup() {
   if (old) old.remove();
 
   const acc = getAccuracy();
-  const c = typeof coins !== 'undefined' ? coins : 0;
-  const d = typeof diamonds !== 'undefined' ? diamonds : 0;
+  const c = Number.isFinite(Number(coins)) ? Number(coins) : parseInt(localStorage.getItem('mv_c') || '0', 10);
+const d = Number.isFinite(Number(diamonds)) ? Number(diamonds) : parseInt(localStorage.getItem('mv_d') || '0', 10);
+  
+  
 
   const modal = document.createElement('div');
   modal.id = 'mvProfileModal';
