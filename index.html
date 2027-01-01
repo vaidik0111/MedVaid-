@@ -878,28 +878,29 @@ const poster =
   (startBtn ? startBtn.closest("section, div, main") : null);
             
 }
-if (poster) {
+
+ if (poster) {
   poster.classList.remove("hidden");
   poster.style.setProperty("display", "block", "important");
-
-      
+}
+});
     
-  document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
+document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
   if (!overlay) return;
   overlay.classList.remove("hidden");
   overlay.style.setProperty("display", "flex", "important");
- overlay.style.setProperty("z-index", "9999", "important");
-      
+  overlay.style.setProperty("z-index", "9999", "important");
 });
+    
+  
     
   function openMenu() {
   show('menuScreen');
  
   }      
     
-  window.onerror = (m, u, l) => alert(m + " @ " + l);
-   
+  
 </script>
 
          
