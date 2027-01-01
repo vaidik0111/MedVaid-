@@ -821,6 +821,16 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
 }
 
 ui();
+    document.getElementById("mv-back-btn")?.addEventListener("click", () => {
+  const overlay = document.getElementById("mv-login-overlay");
+  if (overlay) {
+    overlay.classList.add("hidden");
+    overlay.style.setProperty("display", "none", "important");
+  }
+  const posterMain = document.querySelector("main");
+  if (posterMain) posterMain.style.display = "";
+});
+    
   document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
   if (!overlay) return;
@@ -872,6 +882,8 @@ ui();
   <div style="background:#1a1a2e; color:#fff; padding:28px 24px; border-radius:16px; width:88%; max-width:340px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
     <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
     <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
+      <button id="mv-back-btn" type="button" style="width:100%; padding:10px; margin-bottom:12px; cursor:pointer;">← Back</button>
+      
     <button id="mv-google-btn" type="button" style="width:100%; padding:12px; margin-bottom:10px; cursor:pointer;">Continue with Google</button>
 <button id="mv-guest-btn" type="button" style="width:100%; padding:12px; cursor:pointer;">Play as Guest</button>
       
