@@ -166,20 +166,16 @@ style="
     <img class="menu-logo" src="medvaid_logo.png" alt="Logo">
     <h1 class="title">Main Menu</h1>
     <p class="subtitle">Choose your game mode</p>
-<button class="btn btn-primary" style="margin-bottom:10px;" onclick="show('offlineMenuScreen')">📴 Play Offline</button>
-
+<button class="btn btn-primary" style="margin-bottom:10px;" onclick="openOfflineMode()">📴 Play Offline</button>
+      
     <button class="btn btn-disabled" style="margin-bottom:10px;" disabled>🌐 Play Online (Coming Soon)</button>
 
     <button type="button" id="playWithFriendsBtn" class="btn btn-primary" style="margin-bottom:10px;">👥 Play with Friends</button>
         <button id="homeBackBtn" type="button" style="width:100%; padding:12px; margin-top:14px; border-radius:12px; cursor:pointer;">← Back</button>
         
-    
-    
   </div>
 </section>
 <section class="screen" id="offlineMenuScreen">
-  <button id="homeBackBtn" type="button">← Back</button>
-  
   <div class="topbar">
     <button class="badge" onclick="openMenu()">← Home</button>
     <div class="currency"><div class="badge">🪙 <span id="oCoins">0</span></div></div>
@@ -189,7 +185,11 @@ style="
     <p class="subtitle">Select your practice mode</p>
     <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openLevels()">📚 Levels (20 Cases each)</button>
     <p style="font-size:12px; color:#cbd5e1; margin:-6px 0 12px; text-align:center;">
-  Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
+      Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b>
+    </p>
+      
+    
+  
 
     <button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="openTimedSubjects()">⏱️ Timer Clinical Case (5 MCQs)</button>
 <p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
