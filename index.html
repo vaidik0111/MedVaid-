@@ -820,17 +820,20 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
   }
   return { gainedCoins, gainedDiamonds };
 }
-if (typeof window.openMenu !== "function") {
-  window.openMenu = function () {
-    const menuScreen = document.getElementById("menuScreen");
-    const poster = document.querySelector("main") || document.getElementById("posterScreen") || document.getElementById("startScreen");
-    if (poster) poster.style.setProperty("display", "none", "important");
-    if (menuScreen) {
-      menuScreen.classList.remove("hidden");
-      menuScreen.style.removeProperty("display");
-      menuScreen.style.setProperty("display", "block", "important");
-    }
-  };
+window.openMenu = function () {
+  const menuScreen = document.getElementById("menuScreen");
+  const poster =
+    document.querySelector("main") ||
+    document.getElementById("posterScreen") ||
+    document.getElementById("startScreen");
+  if (poster) poster.style.setProperty("display", "none", "important");
+  if (menuScreen) {
+    menuScreen.classList.remove("hidden");
+    menuScreen.style.removeProperty("display");
+    menuScreen.style.setProperty("display", "block", "important");
+  }
+};
+    
  
 }
 ui();
