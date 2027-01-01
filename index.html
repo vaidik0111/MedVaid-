@@ -872,7 +872,9 @@ ui();
   <div style="background:#1a1a2e; color:#fff; padding:28px 24px; border-radius:16px; width:88%; max-width:340px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
     <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
     <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
-    
+    <button id="mv-google-btn" type="button" style="width:100%; padding:12px; margin-bottom:10px; cursor:pointer;">Continue with Google</button>
+<button id="mv-guest-btn" type="button" style="width:100%; padding:12px; cursor:pointer;">Play as Guest</button>
+      
  
     
     <p id="mv-login-msg" style="margin:14px 0 0; font-size:13px; color:#ff6b6b;"></p>
@@ -899,59 +901,30 @@ ui();
   const overlay = document.getElementById("mv-login-overlay");
   const msg = document.getElementById("mv-login-msg");
 
-  // document.getElementById("mv-google-btn")?.addEventListener("click", async () => {
+  document.getElementById("mv-google-btn")?.addEventListener("click", async () => {
+  if (msg) msg.textContent = "Opening Google Login...";
   try {
     if (auth.currentUser) await signOut(auth);
     await signInWithPopup(auth, new GoogleAuthProvider());
     if (overlay) overlay.style.display = "none";
-  } catch (err) {
-    if (msg) msg.textContent = err.message;
+  } catch (e) {
+    if (msg) msg.textContent = "Google error: " + e.message;
   }
 });
 
 document.getElementById("mv-guest-btn")?.addEventListener("click", async () => {
+  if (msg) msg.textContent = "Entering as Guest...";
   try {
     if (auth.currentUser) await signOut(auth);
     await signInAnonymously(auth);
     if (overlay) overlay.style.display = "none";
-  } catch (err) {
-    if (msg) msg.textContent = err.message;
+  } catch (e) {
+    if (msg) msg.textContent = "Guest error: " + e.message;
   }
-})
-    ;User login thay to popup bandh
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      overlay.style.display = "none";
-      localStorage.setItem("mv_user_uid", user.uid);
-      localStorage.setItem("mv_user_name", user.displayName || "Guest Player");
-    } else {
-      overlay.style.display = "flex";
-    }
-  });
-
-  // Google Login
-  document.getElementById("mv-google-btn").addEventListener("click", async () => {
-    msg.textContent = "Opening Google Login...";
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-    } catch (e) {
-      msg.textContent = "Google error: " + e.message;
-    }
-  });
-
-  // Guest Login
-  document.getElementById("mv-guest-btn").addEventListener("click", async () => {
-    msg.textContent = "Entering as Guest...";
-    try {
-      await signInAnonymously(auth);
-    } catch (e) {
-      msg.textContent = "Guest error: " + e.message;
-    }
-  });
+});
 </script>
 
-</script>
+
 <!-- Firebase Push Notification Logic -->
 <script type="module">
   import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
