@@ -143,7 +143,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
   cursor: pointer;
   z-index: 10;
 ">▶ START</button>
-
+<button id="posterLoginBtn" type="button">Login / Switch</button>
+      
   </div>
 </main>
 
@@ -174,6 +175,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
   </div>
 </section>
 <section class="screen" id="offlineMenuScreen">
+  <button id="homeBackBtn" type="button">← Back</button>
+  
   <div class="topbar">
     <button class="badge" onclick="openMenu()">← Home</button>
     <div class="currency"><div class="badge">🪙 <span id="oCoins">0</span></div></div>
@@ -818,6 +821,18 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
 }
 
 ui();
+    document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
+  const overlay = document.getElementById("mv-login-overlay");
+  if (overlay) overlay.style.display = "flex";
+});
+        
+    document.getElementById("homeBackBtn")?.addEventListener("click", () => {
+  const menuScreen = document.getElementById("menuScreen");
+  const posterMain = document.querySelector("main");
+  if (menuScreen) menuScreen.classList.remove("active");
+  if (posterMain) posterMain.style.display = "";
+});
+    
 </script>
 
 <script src="level_game.js"></script>
@@ -853,13 +868,7 @@ ui();
     <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
     <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
     
-    <button id="mv-google-btn" style="width:100%; padding:12px; margin-bottom:12px; border:none; border-radius:10px; background:#fff; color:#222; font-size:15px; font-weight:bold; cursor:pointer;">
-      Continue with Google
-    </button>
-    
-    <button id="mv-guest-btn" style="width:100%; padding:12px; border:1px solid #4e5d94; border-radius:10px; background:transparent; color:#fff; font-size:15px; cursor:pointer;">
-      Play as Guest
-    </button>
+ 
     
     <p id="mv-login-msg" style="margin:14px 0 0; font-size:13px; color:#ff6b6b;"></p>
   </div>
@@ -868,7 +877,7 @@ ui();
 <!-- Firebase Login Logic -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAytxNhUuV0E5_y9qi7ubbuKZvX82nid4g",
@@ -885,7 +894,26 @@ ui();
   const overlay = document.getElementById("mv-login-overlay");
   const msg = document.getElementById("mv-login-msg");
 
-  // User login thay to popup bandh
+  // document.getElementById("mv-google-btn")?.addEventListener("click", async () => {
+  try {
+    if (auth.currentUser) await signOut(auth);
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    if (overlay) overlay.style.display = "none";
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+  }
+});
+
+document.getElementById("mv-guest-btn")?.addEventListener("click", async () => {
+  try {
+    if (auth.currentUser) await signOut(auth);
+    await signInAnonymously(auth);
+    if (overlay) overlay.style.display = "none";
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+  }
+})
+    ;User login thay to popup bandh
   onAuthStateChanged(auth, (user) => {
     if (user) {
       overlay.style.display = "none";
