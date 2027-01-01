@@ -374,6 +374,22 @@ function show(id){
 function openMenu(){
   show('menuScreen');
 }
+    document.addEventListener(
+  "click",
+  function (e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (/play offline/i.test(btn.textContent || "") && btn.closest("#menuScreen")) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.openOfflineMode === "function") {
+        window.openOfflineMode();
+      }
+    }
+  },
+  true
+);
+    
 function openLevels(){
   show('levelScreen');
   const g=document.getElementById('levelGrid');
@@ -844,7 +860,29 @@ window.openMenu = function () {
   }
 };
     
- 
+ window.openOfflineMode = function () {
+  const loginOverlay = document.getElementById("mv-login-overlay");
+  if (loginOverlay) {
+    loginOverlay.classList.add("hidden");
+    loginOverlay.style.setProperty("display", "none", "important");
+  }
+
+  document.querySelectorAll(".screen").forEach((s) => {
+    s.classList.remove("active");
+    s.style.setProperty("display", "none", "important");
+  });
+
+  const off = document.getElementById("offlineMenuScreen");
+  if (off) {
+    off.classList.remove("hidden");
+    off.classList.add("active");
+    off.style.setProperty("display", "flex", "important");
+  }
+
+  if (typeof ui === "function") ui();
+  if (typeof updateDailyClaimBtn === "function") updateDailyClaimBtn();
+     
+};
 
 ui();
     window.mvDismissedByBack = false;
