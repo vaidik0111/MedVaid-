@@ -195,9 +195,8 @@ style="
 <p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
   Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
 
-  
-
-<button class="btn btn-primary" style="margin-top:12px; margin-bottom:10px;" onclick="if(typeof openKbcMenu==='function'){openKbcMenu();}else{alert('kbc.js failed to load!');}">🏆 KBC (Kon Banega Chatur)</button>
+  <button class="btn btn-primary" style="margin-bottom:10px;" onclick="try{show('offlineMenuScreen');}catch(e){alert(e.message);} const m=document.getElementById('menuScreen'); const o=document.getElementById('offlineMenuScreen'); if(m)m.style.setProperty('display','none','important'); if(o){o.classList.remove('hidden');o.classList.add('active');o.style.setProperty('display','flex','important');}">📴 Play Offline</button>
+      
 
 <p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
   Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">25 Diamonds</b></p>
