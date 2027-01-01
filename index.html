@@ -858,7 +858,8 @@ const poster =
       
 if (menuScreen) {
   menuScreen.classList.add("hidden");
-  menuScreen.style.setProperty("display", "none", "important");
+  menuScreen.style.removeProperty("display");
+      
 }
 if (poster) {
   poster.classList.remove("hidden");
