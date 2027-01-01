@@ -822,9 +822,13 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
 }
 
 ui();
+    window.mvDismissedByBack = false;
+    
     document.getElementById("mv-back-btn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
   if (overlay) {
+      window.mvDismissedByBack = true;
+      
     overlay.classList.add("hidden");
     overlay.style.setProperty("display", "none", "important");
   }
@@ -935,6 +939,23 @@ document.getElementById("mv-guest-btn")?.addEventListener("click", async () => {
     if (msg) msg.textContent = "Guest error: " + e.message;
   }
 });
+    if (typeof onAuthStateChanged === "function") {
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      window.mvDismissedByBack = false;
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.style.setProperty("display", "none", "important");
+      }
+      localStorage.setItem("mv_user_uid", user.uid);
+      localStorage.setItem("mv_user_name", user.displayName || "Guest");
+    } else if (!window.mvDismissedByBack && overlay) {
+      overlay.classList.remove("hidden");
+      overlay.style.setProperty("display", "flex", "important");
+    }
+  });
+ 
+    }
 </script>
 
 
