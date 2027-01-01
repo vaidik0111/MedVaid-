@@ -898,6 +898,8 @@ if (poster) {
   }      
     
   window.onerror = (m, u, l) => alert(m + " @ " + l);
+   document.addEventListener("click", (e) => alert("HIT: " + (e.target.id || e.target.tagName)), true);
+    document.addEventListener("pointerdown", (e) => alert("DOWN: " + (e.target.id || e.target.tagName)), true);
     
 </script>
 
