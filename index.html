@@ -156,8 +156,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
       <div class="badge">💎 <span id="diamonds">0</span></div>
       <div class="badge" onclick="if(typeof openProfilePopup==='function'){openProfilePopup();}else{alert('profile.js load nathi thai!');}" style="cursor:pointer;">👤 Profile</div>
       <div class="badge" onclick="if(typeof openRulesPopup==='function'){openRulesPopup();}else{alert('rules.js load nathi thai!');}">📖 Rules</div>
-      <button id="homeBackBtn" type="button" class="badge">← Back</button>
-        
+   
       
     </div>
   </div>
@@ -170,7 +169,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
     <button class="btn btn-disabled" style="margin-bottom:10px;" disabled>🌐 Play Online (Coming Soon)</button>
 
     <button type="button" id="playWithFriendsBtn" class="btn btn-primary" style="margin-bottom:10px;">👥 Play with Friends</button>
-    
+        <button id="homeBackBtn" type="button" style="width:100%; padding:12px; margin-top:14px; border-radius:12px; cursor:pointer;">← Back</button>
+        
     
     
   </div>
@@ -903,7 +903,8 @@ ui();
   <div style="background:#1a1a2e; color:#fff; padding:28px 24px; border-radius:16px; width:88%; max-width:340px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
     <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
     <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
-      <button id="mv-back-btn" type="button" style="width:100%; padding:10px; margin-bottom:12px; cursor:pointer;">← Back</button>
+ <button id="mv-back-btn" type="button" onclick="window.mvDismissedByBack=true; const o=document.getElementById('mv-login-overlay'); if(o){o.classList.add('hidden'); o.style.setProperty('display','none','important');} const m=document.querySelector('main'); if(m) m.style.display='';" style="width:100%; padding:10px; margin-bottom:10px; cursor:pointer; box-sizing:border-box;">← Back</button>
+      
       
     <button id="mv-google-btn" type="button" style="width:100%; padding:12px; margin-bottom:10px; cursor:pointer;">Continue with Google</button>
 <button id="mv-guest-btn" type="button" style="width:100%; padding:12px; cursor:pointer;">Play as Guest</button>
