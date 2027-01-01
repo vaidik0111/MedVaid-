@@ -143,7 +143,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
   cursor: pointer;
   z-index: 10;
 ">▶ START</button>
-<button id="posterLoginBtn" type="button">Login / Switch</button>
+<button id="posterLoginBtn" type="button" style="position:fixed; bottom:5%; left:50%; transform:translateX(-50%); z-index:10;">Login / Switch</button>
       
   </div>
 </main>
@@ -821,10 +821,13 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
 }
 
 ui();
-    document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
+  document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
-  if (overlay) overlay.style.display = "flex";
+  if (!overlay) return;
+  overlay.classList.remove("hidden");
+  overlay.style.setProperty("display", "flex", "important");
 });
+    
         
     document.getElementById("homeBackBtn")?.addEventListener("click", () => {
   const menuScreen = document.getElementById("menuScreen");
