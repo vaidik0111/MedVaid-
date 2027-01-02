@@ -1315,8 +1315,7 @@ import {
   watchFriendRoom,
   ensureGuestLogin
 } from "./friend_firebase.js";
-    document.getElementById("lobbyStatusMsg").textContent = "MODULE WORKING";
-    document.getElementById("lobbyStatusMsg").textContent = "Firebase module loaded";
+    
 import { FRIEND_QUESTION_BANK } from "./friend_questions.js";
 
 
@@ -1333,12 +1332,7 @@ const getCurrentUser = async () => {
     name: window.currentUserName || "Student"
   };
 };
-if (!sessionStorage.getItem("mv_uid")) {
-  sessionStorage.setItem(
-    "mv_uid",
-    Math.random().toString(36).slice(2, 9)
-  );
-}
+
 
 let unsubscribeRoom = null;
 let activeRoomCode = null;
