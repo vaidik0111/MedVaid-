@@ -1306,10 +1306,152 @@ joinRoomBtn?.addEventListener("click", () => {
   );
 });
  </script>
-<script type="module">
-import { createFriendRoom, joinFriendRoom, watchFriendRoom } from "./friend_firebase.js";
 
-// તમારા existing question bank array (દા.ત. ALL_QUESTIONS) સાથે connect કરો
+<script type="module">
+
+import {
+  createFriendRoom,
+  joinFriendRoom,
+  watchFriendRoom
+} from "./friend_firebase.js";
+
+import {
+  FRIEND_QUESTION_BANK
+} from "./friend_questions.js";
+
+const getQuestionBank = () => FRIEND_QUESTION_BANK;
+
+const lobbyStatusMsg =
+  document.getElementById("lobbyStatusMsg");
+
+const getCurrentUser = () => ({
+  uid:
+    window.currentUserUid ||
+    "guest_" + sessionStorage.getItem("mv_uid"),
+
+  name:
+    window.currentUserName || "Student"
+});
+
+if (!sessionStorage.getItem("mv_uid")) {
+  sessionStorage.setItem(
+    "mv_uid",
+    Math.random().toString(36).slice(2, 9)
+  );
+}
+
+let unsubscribeRoom = null;
+let activeRoomCode = null;
+let matchStarted = false;
+
+function listenToRoom(code) {
+
+  unsubscribeRoom?.();
+
+  activeRoomCode = code;
+  matchStarted = false;
+
+  unsubscribeRoom = watchFriendRoom(code, (room) => {
+
+    document.dispatchEvent(
+      new CustomEvent("friendRoomUpdated", {
+        detail: room
+      })
+    );
+
+    if (room.status === "waiting") {
+      lobbyStatusMsg.textContent =
+        "Friend join kare teni rah joi rahya chhiye...";
+    }
+
+    if (room.status === "active" && !matchStarted) {
+
+      matchStarted = true;
+
+      lobbyStatusMsg.textContent =
+        "Match started!";
+
+      document.dispatchEvent(
+        new CustomEvent("friendMatchReady", {
+          detail: room
+        })
+      );
+    }
+
+  });
+}
+
+// CREATE ROOM
+
+document.addEventListener(
+  "friendRoomCreated",
+  async (e) => {
+
+    const { mode, code } = e.detail;
+    const user = getCurrentUser();
+
+    try {
+
+      lobbyStatusMsg.textContent =
+        "Creating room...";
+
+      await createFriendRoom({
+        code,
+        mode,
+        uid: user.uid,
+        name: user.name,
+        questionBank: getQuestionBank()
+      });
+
+      listenToRoom(code);
+
+    } catch (err) {
+
+      console.error(err);
+
+      lobbyStatusMsg.textContent =
+        "Create Error: " + err.message;
+    }
+
+  }
+);
+
+// JOIN ROOM
+
+document.addEventListener(
+  "friendRoomJoined",
+  async (e) => {
+
+    const { code } = e.detail;
+    const user = getCurrentUser();
+
+    try {
+
+      lobbyStatusMsg.textContent =
+        "Joining room...";
+
+      await joinFriendRoom({
+        code,
+        uid: user.uid,
+        name: user.name
+      });
+
+      listenToRoom(code);
+
+    } catch (err) {
+
+      console.error(err);
+
+      lobbyStatusMsg.textContent =
+        "Join Error: " + err.message;
+    }
+
+  }
+);
+
+</script>
+
+    // તમારા existing question bank array (દા.ત. ALL_QUESTIONS) સાથે connect કરો
 const getQuestionBank = () => window.ALL_QUESTIONS || [];
 const getCurrentUser = () => ({
   uid: window.currentUserUid || "guest_" + sessionStorage.getItem("mv_uid"),
@@ -1382,3 +1524,4 @@ document.addEventListener("friendRoomJoined", async (e) => {
 
 </body>
 </html>
+
