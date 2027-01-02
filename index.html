@@ -1,29 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-E0GWVE6M5T"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-E0GWVE6M5T');
-
-</script>
-    
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>MedVaid</title>
 <link rel="manifest" href="manifest.json">
 <style>
-    .hidden{display:none!important}
-
-.join-loader{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(15,28,56,.92);border:1px solid rgba(255,255,255,.15)}
-.loader-header{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#facc15;margin-bottom:6px}
-.loader-track{width:100%;height:9px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
-.loader-fill{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .12s linear}
-.loader-sub{display:block;margin-top:5px;font-size:11px;color:#cbd5e1}
-            
 *{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#fff;overflow:hidden}
 .screen{display:none;position:relative;width:100%;height:100%;flex-direction:column}
@@ -72,63 +54,15 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#03152f;color:#ff
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
 }
-.lobby-wrap{max-width:720px;margin:16px auto;padding:16px;font-family:system-ui,sans-serif}
-.lobby-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.team-card,.extra-card{border:1px solid #d0d7de;border-radius:12px;padding:12px;background:#fff;color:#0f172a}
-.player-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f6f8fa;color:#0f172a}
-    
-.extra-card{margin-top:12px}
-.team-head{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
-.player-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
-.player-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f6f8fa}
-.host-actions{display:flex;gap:4px}
-.host-actions button{padding:4px 8px;font-size:12px;cursor:pointer}
-.lobby-footer{margin-top:16px;text-align:center}
-.lobby-msg{font-size:14px;color:#57606a;margin-bottom:8px}
-.btn-play{width:100%;padding:12px;font-size:16px;font-weight:700;border-radius:10px;cursor:pointer}
-.btn-play:disabled{opacity:.5;cursor:not-allowed}
-.btn-secondary{padding:8px 12px;border-radius:8px;cursor:pointer}
-@media(max-width:600px){.teams-grid{grid-template-columns:1fr}}
-        
+
 </style>
 </head>
-     <body>
-    <section id="lobbyScreen" class="screen lobby-wrap">
-  <div class="lobby-top">
-    <div>
-      <h2 id="lobbyTitle">Lobby — 2 vs 2</h2>
-      <p id="lobbyCodeText">Code: ------</p>
-    </div>
-    <button id="lobbyLeaveBtn" type="button" class="btn-secondary">Leave</button>
-  </div>
-  <div class="teams-grid">
-    <div class="team-card">
-      <div class="team-head"><span>Team 1</span><span id="team1Count">0/2</span></div>
-      <ul id="team1List" class="player-list"></ul>
-    </div>
-    <div class="team-card">
-      <div class="team-head"><span>Team 2</span><span id="team2Count">0/2</span></div>
-      <ul id="team2List" class="player-list"></ul>
-    </div>
-  </div>
-  <div class="extra-card">
-    <div class="team-head"><span>Extra</span><span id="extraCount">0</span></div>
-    <ul id="extraList" class="player-list"></ul>
-    <button id="extraBackBtn" type="button" class="btn-secondary" style="display:none;">Back to Friend Mode</button>
-  </div>
-  <div class="lobby-footer">
-    <p id="lobbyStatusMsg" class="lobby-msg">Waiting for balanced teams...</p>
-    <button id="lobbyPlayBtn" type="button" class="btn-play" disabled>Play</button>
-  </div>
-    </section>
-
+<body>
 
 <main class="screen active" id="startScreen">
   <div class="poster-wrap">
     <img class="poster" src="medvaid_starting_poster.png" alt="MedVaid Poster">
-<button onclick="event.preventDefault(); document.getElementById('mv-login-overlay').style.display='none'; document.getElementById('startScreen').style.display='none'; document.getElementById('menuScreen').style.display='flex';"
-style="
+<button onclick="openMenu()" style="
   position: fixed;
   bottom: 12%;
   left: 50%;
@@ -144,9 +78,7 @@ style="
   cursor: pointer;
   z-index: 10;
 ">▶ START</button>
-      
-<button id="posterLoginBtn" type="button" style="position:fixed; bottom:5%; left:50%; transform:translateX(-50%); z-index:10;">Login / Switch</button>
-      
+
   </div>
 </main>
 
@@ -158,20 +90,22 @@ style="
       <div class="badge">💎 <span id="diamonds">0</span></div>
       <div class="badge" onclick="if(typeof openProfilePopup==='function'){openProfilePopup();}else{alert('profile.js load nathi thai!');}" style="cursor:pointer;">👤 Profile</div>
       <div class="badge" onclick="if(typeof openRulesPopup==='function'){openRulesPopup();}else{alert('rules.js load nathi thai!');}">📖 Rules</div>
-   
       
+      
+    </div>
   </div>
   <div class="content">
     <img class="menu-logo" src="medvaid_logo.png" alt="Logo">
     <h1 class="title">Main Menu</h1>
     <p class="subtitle">Choose your game mode</p>
-<button class="btn btn-primary" style="margin-bottom:10px;" onclick="openOfflineMode()">📴 Play Offline</button>
-      
+<button class="btn btn-primary" style="margin-bottom:10px;" onclick="show('offlineMenuScreen')">📴 Play Offline</button>
+
     <button class="btn btn-disabled" style="margin-bottom:10px;" disabled>🌐 Play Online (Coming Soon)</button>
 
     <button type="button" id="playWithFriendsBtn" class="btn btn-primary" style="margin-bottom:10px;">👥 Play with Friends</button>
-        <button id="homeBackBtn" type="button" style="width:100%; padding:12px; margin-top:14px; border-radius:12px; cursor:pointer;">← Back</button>
-        
+    
+    
+    
   </div>
 </section>
 <section class="screen" id="offlineMenuScreen">
@@ -184,18 +118,15 @@ style="
     <p class="subtitle">Select your practice mode</p>
     <button class="btn btn-primary" style="margin-bottom:12px;" onclick="openLevels()">📚 Levels (20 Cases each)</button>
     <p style="font-size:12px; color:#cbd5e1; margin:-6px 0 12px; text-align:center;">
-      Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b>
-    </p>
-      
-    
-  
+  Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
 
     <button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#d97706);" onclick="openTimedSubjects()">⏱️ Timer Clinical Case (5 MCQs)</button>
 <p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
   Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">5 Diamonds</b></p>
 
-  <button class="btn btn-primary" style="margin-bottom:10px;" onclick="try{show('offlineMenuScreen');}catch(e){alert(e.message);} const m=document.getElementById('menuScreen'); const o=document.getElementById('offlineMenuScreen'); if(m)m.style.setProperty('display','none','important'); if(o){o.classList.remove('hidden');o.classList.add('active');o.style.setProperty('display','flex','important');}">📴 Play Offline</button>
-      
+  
+
+<button class="btn btn-primary" style="margin-top:12px; margin-bottom:10px;" onclick="if(typeof openKbcMenu==='function'){openKbcMenu();}else{alert('kbc.js failed to load!');}">🏆 KBC (Kon Banega Chatur)</button>
 
 <p style="font-size:12px; color:#cbd5e1; margin:6px 0 16px; text-align:center;">
   Reward: <b style="color:#facc15;">100 Coins</b> &amp; <b style="color:#38bdf8;">25 Diamonds</b></p>
@@ -357,38 +288,13 @@ localStorage.setItem('mv_d', diamonds);
   document.getElementById('diamonds').innerText=diamonds;
 }
 function show(id){
-  document.querySelectorAll('.screen').forEach(s=>{
-    s.classList.remove('active');
-    s.style.removeProperty('display');
-  });
-  const el = document.getElementById(id);
-  if(el){
-    el.classList.remove('hidden');
-    el.classList.add('active');
-    el.style.setProperty('display','flex','important');
-  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
   ui();
 }
-
 function openMenu(){
   show('menuScreen');
 }
-    document.addEventListener(
-  "click",
-  function (e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (/play offline/i.test(btn.textContent || "") && btn.closest("#menuScreen")) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof window.openOfflineMode === "function") {
-        window.openOfflineMode();
-      }
-    }
-  },
-  true
-);
-    
 function openLevels(){
   show('levelScreen');
   const g=document.getElementById('levelGrid');
@@ -845,104 +751,10 @@ function rewardLevelComplete(mode, subject, lvl, score, total) {
   }
   return { gainedCoins, gainedDiamonds };
 }
-window.openMenu = function () {
-  const menuScreen = document.getElementById("menuScreen");
-  const poster =
-    document.querySelector("main") ||
-    document.getElementById("posterScreen") ||
-    document.getElementById("startScreen");
-  if (poster) poster.style.setProperty("display", "none", "important");
-  if (menuScreen) {
-    menuScreen.classList.remove("hidden");
-    menuScreen.style.removeProperty("display");
-    menuScreen.style.setProperty("display", "flex", "important");
-  }
-};
-    
- window.openOfflineMode = function () {
-  const loginOverlay = document.getElementById("mv-login-overlay");
-  if (loginOverlay) {
-    loginOverlay.classList.add("hidden");
-    loginOverlay.style.setProperty("display", "none", "important");
-  }
-
-  document.querySelectorAll(".screen").forEach((s) => {
-    s.classList.remove("active");
-    s.style.setProperty("display", "none", "important");
-  });
-
-  const off = document.getElementById("offlineMenuScreen");
-  if (off) {
-    off.classList.remove("hidden");
-    off.classList.add("active");
-    off.style.setProperty("display", "flex", "important");
-  }
-
-  if (typeof ui === "function") ui();
-  if (typeof updateDailyClaimBtn === "function") updateDailyClaimBtn();
-     
-};
 
 ui();
-    window.mvDismissedByBack = false;
-    
-    
-  document.addEventListener("click", (e) => {
-  const backBtn = e.target.closest("#mv-back-btn, #homeBackBtn");
-  if (!backBtn) return;
-
-  e.preventDefault();
-  e.stopPropagation();
-
-  const overlay = document.getElementById("mv-login-overlay");
-  const isOverlayOpen = overlay && getComputedStyle(overlay).display !== "none";
-
-  if (backBtn.id === "mv-back-btn" || isOverlayOpen) {
-    window.mvDismissedByBack = true;
-    if (overlay) {
-      overlay.classList.add("hidden");
-      overlay.style.setProperty("display", "none", "important");
-    }
-    const posterMain = document.querySelector("main");
-    if (posterMain) posterMain.style.display = "";
-    return;
-  }
-const menuScreen = document.getElementById("menuScreen");
-if (menuScreen) {
-  menuScreen.classList.remove("hidden");
-  menuScreen.style.removeProperty("display");
-  menuScreen.style.setProperty("display", "block", "important");
-}
-      
-   const startBtn = Array.from(document.querySelectorAll("button")).find((b) =>
-  /start/i.test(b.textContent || "")
-);
-const poster =
-  document.querySelector("main") ||
-  document.getElementById("posterScreen") ||
-  document.getElementById("startScreen") ||
-  (startBtn ? startBtn.closest("section, div, main") : null);
-            
-
-
- if (poster) {
-  poster.classList.remove("hidden");
-  poster.style.setProperty("display", "block", "important");
-  }
-
-    
-document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
-  const overlay = document.getElementById("mv-login-overlay");
-  if (!overlay) return;
-  overlay.classList.remove("hidden");
-  overlay.style.setProperty("display", "flex", "important");
-  overlay.style.setProperty("z-index", "9999", "important");
-});
-    
-    
 </script>
 
-         
 <script src="level_game.js"></script>
 <script src="anatomy.js"></script>
 <script src="biochemistry.js"></script>
@@ -975,13 +787,14 @@ document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   <div style="background:#1a1a2e; color:#fff; padding:28px 24px; border-radius:16px; width:88%; max-width:340px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,0.5);">
     <h2 style="margin:0 0 8px; font-size:24px;">MedVaid</h2>
     <p style="margin:0 0 22px; font-size:14px; color:#b8c1ec;">Login to save your progress & get new cases</p>
- <button id="mv-back-btn" type="button" onclick="window.mvDismissedByBack=true; const o=document.getElementById('mv-login-overlay'); if(o){o.classList.add('hidden'); o.style.setProperty('display','none','important');} const m=document.querySelector('main'); if(m) m.style.display='';" style="width:100%; padding:10px; margin-bottom:10px; cursor:pointer; box-sizing:border-box;">← Back</button>
-      
-      
-    <button id="mv-google-btn" type="button" style="width:100%; padding:12px; margin-bottom:10px; cursor:pointer;">Continue with Google</button>
-<button id="mv-guest-btn" type="button" style="width:100%; padding:12px; cursor:pointer;">Play as Guest</button>
-      
- 
+    
+    <button id="mv-google-btn" style="width:100%; padding:12px; margin-bottom:12px; border:none; border-radius:10px; background:#fff; color:#222; font-size:15px; font-weight:bold; cursor:pointer;">
+      Continue with Google
+    </button>
+    
+    <button id="mv-guest-btn" style="width:100%; padding:12px; border:1px solid #4e5d94; border-radius:10px; background:transparent; color:#fff; font-size:15px; cursor:pointer;">
+      Play as Guest
+    </button>
     
     <p id="mv-login-msg" style="margin:14px 0 0; font-size:13px; color:#ff6b6b;"></p>
   </div>
@@ -990,7 +803,7 @@ document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
 <!-- Firebase Login Logic -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAytxNhUuV0E5_y9qi7ubbuKZvX82nid4g",
@@ -1007,47 +820,40 @@ document.getElementById("posterLoginBtn")?.addEventListener("click", () => {
   const overlay = document.getElementById("mv-login-overlay");
   const msg = document.getElementById("mv-login-msg");
 
-  document.getElementById("mv-google-btn")?.addEventListener("click", async () => {
-  if (msg) msg.textContent = "Opening Google Login...";
-  try {
-    if (auth.currentUser) await signOut(auth);
-    await signInWithPopup(auth, new GoogleAuthProvider());
-    if (overlay) overlay.style.display = "none";
-  } catch (e) {
-    if (msg) msg.textContent = "Google error: " + e.message;
-  }
-});
-
-document.getElementById("mv-guest-btn")?.addEventListener("click", async () => {
-  if (msg) msg.textContent = "Entering as Guest...";
-  try {
-    if (auth.currentUser) await signOut(auth);
-    await signInAnonymously(auth);
-    if (overlay) overlay.style.display = "none";
-  } catch (e) {
-    if (msg) msg.textContent = "Guest error: " + e.message;
-  }
-});
-    if (typeof onAuthStateChanged === "function") {
+  // User login thay to popup bandh
   onAuthStateChanged(auth, (user) => {
     if (user) {
-      window.mvDismissedByBack = false;
-      if (overlay) {
-        overlay.classList.add("hidden");
-        overlay.style.setProperty("display", "none", "important");
-      }
+      overlay.style.display = "none";
       localStorage.setItem("mv_user_uid", user.uid);
-      localStorage.setItem("mv_user_name", user.displayName || "Guest");
-    } else if (!window.mvDismissedByBack && overlay) {
-      overlay.classList.remove("hidden");
-      overlay.style.setProperty("display", "flex", "important");
+      localStorage.setItem("mv_user_name", user.displayName || "Guest Player");
+    } else {
+      overlay.style.display = "flex";
     }
   });
- 
+
+  // Google Login
+  document.getElementById("mv-google-btn").addEventListener("click", async () => {
+    msg.textContent = "Opening Google Login...";
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      msg.textContent = "Google error: " + e.message;
     }
+  });
+
+  // Guest Login
+  document.getElementById("mv-guest-btn").addEventListener("click", async () => {
+    msg.textContent = "Entering as Guest...";
+    try {
+      await signInAnonymously(auth);
+    } catch (e) {
+      msg.textContent = "Guest error: " + e.message;
+    }
+  });
 </script>
 
-
+</script>
 <!-- Firebase Push Notification Logic -->
 <script type="module">
   import { getApps, initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1406,20 +1212,10 @@ document.querySelectorAll(".friend-mode-btn").forEach((btn) => {
     </div>
 
     <p id="lobbyStatusMsg" style="margin:10px 0 0; font-size:12px; color:#fbbf24; min-height:18px;"></p>
-<div id="joinLoadingBox" class="join-loader" style="display:none;" aria-live="polite">
-  <div class="loader-header">
-    <span id="joinStatusText">Joining...</span>
-    <span id="joinPercentText">0%</span>
-  </div>
-  <div class="loader-track">
-    <div id="joinProgressBar" class="loader-fill"></div>
-  </div>
-  <small id="joinSubText" class="loader-sub">Connecting to room...</small>
-</div>
-      
+
     <button type="button" id="closeLobbyModal" style="margin-top:12px; width:100%; padding:10px; border-radius:10px; background:#1e293b; color:#fff; border:none;">
-     
-        Back  </button>
+      Back
+    </button>
   </div>
 </div>
  <script>
@@ -1432,8 +1228,6 @@ const copyCodeBtn = document.getElementById("copyCodeBtn");
 const joinCodeInput = document.getElementById("joinCodeInput");
 const joinRoomBtn = document.getElementById("joinRoomBtn");
 const lobbyStatusMsg = document.getElementById("lobbyStatusMsg");
-         
-     
 const closeLobbyModal = document.getElementById("closeLobbyModal");
 
 let activeMode = "1v1";
@@ -1490,51 +1284,13 @@ joinRoomBtn?.addEventListener("click", () => {
     lobbyStatusMsg.textContent = "Valid code nakho.";
     return;
   }
-
   currentRoomCode = code;
   lobbyStatusMsg.textContent = `Joining ${code}...`;
 
-  let overlay = document.getElementById("mvJoinOverlay");
-  if (!overlay) {
-    overlay = document.createElement("div");
-    overlay.id = "mvJoinOverlay";
-    overlay.style.cssText =
-      "position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;";
-    overlay.innerHTML = `
-      <div style="width:100%;max-width:340px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:18px;color:#fff;text-align:center;">
-        <div id="mvJoinTitle" style="font-size:16px;font-weight:700;color:#facc15;margin-bottom:8px;">Joining ${code}...</div>
-        <div style="width:100%;height:12px;background:#1e293b;border-radius:999px;overflow:hidden;">
-          <div id="mvJoinBar" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .1s linear;"></div>
-        </div>
-        <div id="mvJoinPct" style="margin-top:10px;font-size:22px;font-weight:800;color:#38bdf8;">0%</div>
-        <div id="mvJoinSub" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Connecting to room...</div>
-      </div>`;
-    document.body.appendChild(overlay);
-  }
-
-  overlay.style.display = "flex";
-  const titleEl = document.getElementById("mvJoinTitle");
-  const barEl = document.getElementById("mvJoinBar");
-  const pctEl = document.getElementById("mvJoinPct");
-  const subEl = document.getElementById("mvJoinSub");
-
-  let p = 0;
-  if (titleEl) titleEl.textContent = `Joining ${code}...`;
-  if (barEl) barEl.style.width = "0%";
-  if (pctEl) pctEl.textContent = "0%";
-  if (subEl) subEl.textContent = "Connecting to room...";
-
-  clearInterval(window.__joinPctTimer);
-  window.__joinPctTimer = setInterval(() => {
-    p = Math.min(95, p + 5);
-    if (barEl) barEl.style.width = `${p}%`;
-    if (pctEl) pctEl.textContent = `${p}%`;
-    if (subEl) subEl.textContent = p < 50 ? "Syncing room..." : "Preparing match...";
-  }, 80);
-
   document.dispatchEvent(
-    new CustomEvent("friendRoomJoined", { detail: { mode: activeMode, code } })
-  
+    new CustomEvent("friendRoomJoined", {
+      detail: { mode: activeMode, code },
+    })
   );
 });
  </script>
@@ -1579,28 +1335,13 @@ document.addEventListener("friendRoomJoined", async (e) => {
   const user = getCurrentUser();
   try {
     await joinFriendRoom({ code, uid: user.uid, name: user.name });
- const ov = document.getElementById("mvJoinOverlay");
-if (ov) setTimeout(() => { ov.style.display = "none"; }, 400);
-      
     lobbyStatusMsg.textContent = "Joined! Waiting for match start...";
-      clearInterval(window.__joinPctTimer);
-const pctEl = document.getElementById("joinPercentText");
-const bar = document.getElementById("joinProgressBar");
-const sub = document.getElementById("joinSubText");
-if (pctEl) pctEl.textContent = "100%";
-if (bar) bar.style.width = "100%";
-if (sub) sub.textContent = "Joined! Starting game...";
-      
     unsubscribeRoom?.();
     unsubscribeRoom = watchFriendRoom(code, (room) => {
       document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
     });
   } catch (err) {
     lobbyStatusMsg.textContent = err.message;
-    clearInterval(window.__joinPctTimer);
-const sub = document.getElementById("joinSubText");
-if (sub) sub.textContent = err.message || "Join failed";
-    
   }
 });
 
@@ -1626,38 +1367,6 @@ if (sub) sub.textContent = err.message || "Join failed";
     <div id="fqResultBox" style="display:none; margin-top:18px; padding:14px; border-radius:12px; background:#0f172a; border:1px solid #1e293b;"></div>
   </div>
 </div>
-<script>console.log("START_CHECK", typeof openMenu, typeof show);</script>
-<script>
-document.addEventListener("click", function (e) {
-  const btn = e.target.closest("button");
-  if (!btn) return;
-  const txt = (btn.textContent || "").toLowerCase();
-  if (!btn.closest("#menuScreen") || !txt.includes("offline")) return;
 
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const login = document.getElementById("mv-login-overlay");
-  if (login) {
-    login.classList.add("hidden");
-    login.style.setProperty("display", "none", "important");
-  }
-
-  document.querySelectorAll(".screen").forEach((s) => {
-    s.classList.remove("active");
-    s.style.setProperty("display", "none", "important");
-  });
-
-  const off = document.getElementById("offlineMenuScreen");
-  if (!off) {
-    alert("offlineMenuScreen nathi malto");
-    return;
-  }
-  off.classList.remove("hidden");
-  off.classList.add("active");
-  off.style.setProperty("display", "flex", "important");
-}, true);
-     
-</script>         
 </body>
 </html>
