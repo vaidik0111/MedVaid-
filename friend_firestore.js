@@ -72,6 +72,7 @@ export async function createFriendRoom({
 
   await setDoc(roomRef, {
     code,
+    ownerUid: uid,
     mode,
     teamSize: cfg.teamSize,
     maxPlayers: cfg.teamSize * 2,
