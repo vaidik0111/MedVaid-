@@ -1318,24 +1318,21 @@ import {
     document.getElementById("lobbyStatusMsg").textContent = "MODULE WORKING";
     document.getElementById("lobbyStatusMsg").textContent = "Firebase module loaded";
 import { FRIEND_QUESTION_BANK } from "./friend_questions.js";
-import {
-  FRIEND_QUESTION_BANK
-} from "./friend_questions.js";
+
 
 const getQuestionBank = () => FRIEND_QUESTION_BANK;
 
 const lobbyStatusMsg =
   document.getElementById("lobbyStatusMsg");
 
-const getCurrentUser = () => ({
-  uid:
-    window.currentUserUid ||
-    "guest_" + sessionStorage.getItem("mv_uid"),
+const getCurrentUser = async () => {
+  const user = await ensureGuestLogin();
 
-  name:
-    window.currentUserName || "Student"
-});
-
+  return {
+    uid: user.uid,
+    name: window.currentUserName || "Student"
+  };
+};
 if (!sessionStorage.getItem("mv_uid")) {
   sessionStorage.setItem(
     "mv_uid",
@@ -1451,55 +1448,7 @@ document.addEventListener(
 
 </script>
 
-    // તમારા existing question bank array (દા.ત. ALL_QUESTIONS) સાથે connect કરો
-const getQuestionBank = () => window.ALL_QUESTIONS || [];
-const getCurrentUser = () => ({
-  uid: window.currentUserUid || "guest_" + sessionStorage.getItem("mv_uid"),
-  name: window.currentUserName || "Student",
-});
-
-if (!sessionStorage.getItem("mv_uid")) {
-  sessionStorage.setItem("mv_uid", Math.random().toString(36).slice(2, 9));
-}
-
-let unsubscribeRoom = null;
-
-document.addEventListener("friendRoomCreated", async (e) => {
-  const { mode, code } = e.detail;
-  const user = getCurrentUser();
-  try {
-    await createFriendRoom({
-      code,
-      mode,
-      uid: user.uid,
-      name: user.name,
-      questionBank: getQuestionBank(),
-    });
-    unsubscribeRoom?.();
-    unsubscribeRoom = watchFriendRoom(code, (room) => {
-      document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
-    });
-  } catch (err) {
-    lobbyStatusMsg.textContent = err.message;
-  }
-});
-
-document.addEventListener("friendRoomJoined", async (e) => {
-  const { code } = e.detail;
-  const user = getCurrentUser();
-  try {
-    await joinFriendRoom({ code, uid: user.uid, name: user.name });
-    lobbyStatusMsg.textContent = "Joined! Waiting for match start...";
-    unsubscribeRoom?.();
-    unsubscribeRoom = watchFriendRoom(code, (room) => {
-      document.dispatchEvent(new CustomEvent("friendRoomUpdated", { detail: room }));
-    });
-  } catch (err) {
-    lobbyStatusMsg.textContent = err.message;
-  }
-});
-
-</script>
+    
 <div id="friendQuizModal" style="display:none; position:fixed; inset:0; background:#020617; color:#fff; z-index:1100; overflow-y:auto; padding:16px;">
   <div style="max-width:520px; margin:0 auto;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
