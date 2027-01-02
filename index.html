@@ -1312,7 +1312,8 @@ joinRoomBtn?.addEventListener("click", () => {
 import {
   createFriendRoom,
   joinFriendRoom,
-  watchFriendRoom
+  watchFriendRoom,
+  ensureGuestLogin
 } from "./friend_firebase.js";
     document.getElementById("lobbyStatusMsg").textContent = "Firebase module loaded";
 import { FRIEND_QUESTION_BANK } from "./friend_questions.js";
@@ -1383,17 +1384,16 @@ function listenToRoom(code) {
 }
 
 // CREATE ROOM
-
 document.addEventListener(
   "friendRoomCreated",
   async (e) => {
 
     const { mode, code } = e.detail;
-    const user = getCurrentUser();
 
     try {
+      const user = await getCurrentUser();
 
-      lobbyStatusMsg.textContent =
+      document.getElementById("lobbyStatusMsg").textContent =
         "Creating room...";
 
       await createFriendRoom({
@@ -1408,27 +1408,26 @@ document.addEventListener(
 
     } catch (err) {
 
-      console.error(err);
+      console.error("CREATE ERROR:", err);
 
-      lobbyStatusMsg.textContent =
+      document.getElementById("lobbyStatusMsg").textContent =
         "Create Error: " + err.message;
     }
-
   }
 );
 
-// JOIN ROOM
 
+// JOIN ROOM
 document.addEventListener(
   "friendRoomJoined",
   async (e) => {
 
     const { code } = e.detail;
-    const user = getCurrentUser();
 
     try {
+      const user = await getCurrentUser();
 
-      lobbyStatusMsg.textContent =
+      document.getElementById("lobbyStatusMsg").textContent =
         "Joining room...";
 
       await joinFriendRoom({
@@ -1441,11 +1440,12 @@ document.addEventListener(
 
     } catch (err) {
 
-  console.error("CREATE ROOM ERROR:", err);
+      console.error("JOIN ERROR:", err);
 
-  document.getElementById("lobbyStatusMsg").textContent =
-    "Create Error: " + (err.message || err);
+      document.getElementById("lobbyStatusMsg").textContent =
+        "Join Error: " + err.message;
     }
+  }
 );
 
 </script>
