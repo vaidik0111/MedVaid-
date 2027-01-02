@@ -35,6 +35,14 @@ const app = getApps().length
   : initializeApp(firebaseConfig);
 
 export const db = getDatabase(app);
+export const auth = getAuth(app);
+
+export async function ensureGuestLogin() {
+  if (!auth.currentUser) {
+    await signInAnonymously(auth);
+  }
+  return auth.currentUser;
+}
 
 // CREATE ROOM
 export async function createFriendRoom({
