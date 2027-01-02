@@ -1440,13 +1440,11 @@ document.addEventListener(
 
     } catch (err) {
 
-      console.error(err);
+  console.error("CREATE ROOM ERROR:", err);
 
-      lobbyStatusMsg.textContent =
-        "Join Error: " + err.message;
+  document.getElementById("lobbyStatusMsg").textContent =
+    "Create Error: " + (err.message || err);
     }
-
-  }
 );
 
 </script>
